@@ -2,6 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
+import { encodeClip, ffprobe } from "../ffmpeg.mjs";
 
 const [input, outArg] = process.argv.slice(2);
 const spec = resolve(input);
@@ -30,10 +31,10 @@ function still(from, phone) {
 
 // Chrome will not play full-range (pc) video, so those clips are re-encoded to tv range.
 function clip(from) {
-  const range = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_range", "-of", "csv=p=0", from], { encoding: "utf8" }).trim();
-  const path = target(from, "clips", range === "pc" ? ".webm" : extname(from));
+  const range = execFileSync(ffprobe, ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_range", "-of", "csv=p=0", from], { encoding: "utf8" }).trim();
+  const path = target(from, "clips", range === "pc" ? ".mp4" : extname(from));
   if (range !== "pc") copyFileSync(from, files[path]);
-  else execFileSync("ffmpeg", ["-v", "error", "-y", "-i", from, "-vf", "scale=in_range=pc:out_range=tv,format=yuv420p", "-color_range", "tv", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "30", "-row-mt", "1", "-an", files[path]]);
+  else encodeClip(["-i", from, "-vf", "scale=in_range=pc:out_range=tv,format=yuv420p", "-color_range", "tv", "-an"], files[path]);
   return path;
 }
 

@@ -5,7 +5,7 @@ Script paths are relative to this skill's folder; run them from the project root
 ## Install
 - Node and Google Chrome; no Playwright browser download is needed.
 - `playwright` and `@axe-core/playwright` in the folder that holds the config file or any folder above it; a git-excluded tools folder works.
-- ImageMagick 7 (`magick`), ffmpeg with ffprobe and libvpx-vp9, curl, and Playwright's own encoder for motion clips (`npx playwright install ffmpeg`).
+- ImageMagick 7 (`magick`), ffmpeg with ffprobe (found on PATH, then `FFMPEG_DIR`, then WinGet; clips encode on `h264_nvenc` and fall back to libx264 when the GPU fails, `FFMPEG_CPU=1` forces the CPU), curl, and Playwright's own encoder for motion clips (`npx playwright install ffmpeg`).
 - `OPENROUTER_API_KEY` for the Muse Wonder judge, and a signed-in Codex CLI (a native binary on PATH) for the gpt judge.
 - bash with `cmp` for `diff.sh` (Git Bash on Windows).
 
@@ -21,7 +21,7 @@ export default {
   async prepare(context, screen) {},   // optional: init scripts
 };
 ```
-- Screen entry: `id` (area first), `route`, `account` (omit when signed out), `widths` (`both`, `phone-only`, `laptop-only`) or `viewport {width, height}`, `steps` (body of `async (page, width) => {}`), `motion` (scroll through before the shot), `viewportOnly`, `permissions`, `env` (runs only with `--env <name>`), `mutates` (runs last), `skip` plus `needs` (the reason).
+- Screen entry: `id` (area first), `route`, `account` (omit when signed out), `widths` (`both`, `phone-only`, `laptop-only`) or `viewport {width, height}`, `steps` (body of `async (page, width) => {}`), `motion` (scroll through before the shot), `viewportOnly`, `permissions`, `env` (runs only with `--env <name>`), `mutates` (runs last), `skip` plus `needs` (the reason), `axeSkip` (axe rule ids the state breaks on purpose, such as a library hiding the page while its list is open, with the reason in `needs`).
 - A `mutates` screen puts its data back in its steps or a reset script, or its next width and later runs see the change.
 - Steps that sign out must contain the text `Sign out`, or ui-check reuses a dead session.
 - A loading state is shot by blocking the backend's websocket in `steps`, then reloading.
@@ -35,7 +35,7 @@ export default {
   - A judge that never calls the control the same, or skips a pair or answers it with anything but one X, Y or same, makes the run unaccepted: rerun it once, then drop it for that round and say so.
   - `--judges muse` first, then `codex` only on what Muse accepted; Muse costs about $0.12 to $0.14 per judged piece with its control.
 - `scripts/picks/make.mjs <picks.json> [outDir]`: builds the page and its `files.json` map; build inside the project or the session scratchpad.
-- `scripts/motion/record.mjs <set> [moment-prefix...] [--moments ui-pass.moments.mjs] [--dir shots] [--widths 390,1440] [--data] [--skip-done] [--list] [--jobs 3]`: each moment gives a clip, a strip every 100 ms and a reduced-motion end still. Widths 390 and 1440 only. `--jobs 1` when frame timing must be exact on a busy machine. `--skip-done` reruns only the takes `report.json` marks failed.
+- `scripts/motion/record.mjs <set> [moment-prefix...] [--moments ui-pass.moments.mjs] [--dir shots] [--widths 390,1440] [--data] [--skip-done] [--list] [--jobs 3]`: each moment gives an MP4 clip, a strip every 100 ms and a reduced-motion end still. Widths 390 and 1440 only. `--jobs 1` when frame timing must be exact on a busy machine. `--skip-done` reruns only the takes `report.json` marks failed.
 - `scripts/motion/compare.mjs [a=before] [b=after]`: stacks a's strip over b's per moment.
 - Moments file: default export, an array of `{ id, widths: [390, 1440], account?, route, data?, run(page, h) }`; `run` opens `h.base + route` itself, calls `h.start()` where the clip begins, then triggers and waits with fixed waits. `data: true` moments save or pay, so they run only with `--data`.
 
@@ -45,6 +45,16 @@ export default {
 - Answers are one record per question id, `{choice, note}`, in collection `picks`; keep a copy on disk.
 - Comment threads on the page are a second channel: reply, act, then resolve.
 - A checks-only page is the tracker: every screen before and after.
+
+## Drawn directions
+- Codex draws (`codex-usage` skill, high effort) from a rules file: no code, HTML, CSS or SVG, and every image opened and checked before it counts.
+- Attach at most four small references (JPEG under about 250 KB): the site, real content samples, the finish bar and an approved layout; 8-24 MB references stalled uploads until nothing finished.
+- Draw each direction's hero frame first and attach it to that direction's other frames, or the hero object changes between images.
+- Draw briefs give exact layout at 390x844 and 1440x900, every visible word and the test data; check every word and redraw a failing image at most twice.
+- Draw only what can ship: a few layered images moved by transform and opacity, live text and live content, never art that changes per row or needs frame-by-frame animation.
+- A full-bleed scene on phones turns into a boxed window on laptop unless the brief asks for one continuous background there.
+- Several directions per drawing agent and each image copied into place as soon as it exists keep a round inside agent caps and resumable.
+- Cut agents look at the images before reading a direction's brief.
 
 ## Hooks and devices
 - Lint hook in `.claude/settings.local.json`: `PostToolUse` on `Edit|Write|MultiEdit` runs a project script that reads `tool_input.file_path` from stdin, checks only lines added against main, and exits 2 with the report on stderr. Test it by planting a violation.
@@ -70,7 +80,7 @@ export default {
 ## Traps
 - Full-page shots in Chrome drop touch emulation; `ui-check` shoots touch widths from a second, coarse-pointer Chrome.
 - A page load can rotate the refresh token, so sign-ins shared between runs log each other out.
-- Chrome refuses full-range VP9 clips; `make.mjs` re-encodes them to TV range.
+- Chrome refuses full-range clips; `make.mjs` re-encodes them to TV range.
 - On Windows, stopping a background task leaves its node children running.
 - A bundler may refuse a worktree's linked node_modules (Turbopack does); install for real there, and unlink links before deleting a worktree.
 - Each dev server grows to about 3 GB and a typecheck takes about 2.6 GB: run only as many as free memory allows, and queue typechecks.

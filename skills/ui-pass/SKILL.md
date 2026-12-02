@@ -25,16 +25,22 @@ Project rules and the user's own words win. Script usage, config and traps are i
 
 ## Rounds
 - Polish keeps layout, copy meaning, art and motion: a direction from 3-4 static renders, then one built pilot on every kind of page it touches, public ones included.
-- Design rounds offer 3-4 options that differ in idea, at least one bold, each shown as a line and a still.
-- Motion reaches the user as clips first.
-- Cut options that are weak against either taste file.
+- Design rounds draw before they build: options built in code shrink to what a quick build can render and read as plain or cheap, so an image model draws every direction and only the pick gets built.
+- Each design round starts from one binding brief file every agent reads: the user's words verbatim and dated, the cause of each past rejection, motifs already used, hard content rules, exact copy and worst-case test data.
+- An anchor set goes beside it: shots of the project's richest screens, a line on where each one's richness comes from (illustration, type, photography, motion, density), and one finish-bar image, the best approved work so far.
+- Research saves images: 20 or more references across 8 or more kinds, mostly outside the product's category, each with the mechanic to borrow, never the look.
+- Ideate about 20 directions through three lenses (a hero object, a place or scene, a playful story); each names the axis it varies and carries one hero idea as rich as the finish bar, with live content plain and readable beside it.
+- Skip the first obvious motif for the subject, or earn it with a mechanism nobody expects.
+- Draw 10 to 14 as phone, laptop, the watched moment and a captioned storyboard, plus one shared kit for the page around the hero, which must match the art's finish.
+- Cut with a blind critic beside the anchor sheet, then an owner lens (both taste files, the user's quotes and parked words) and a phone-user and buildability lens; show the 5 to 10 you would defend, at least one bold, as one question.
+- Motion reaches the user as storyboards in a direction round and as clips from the pilot on.
 - Ask on a picks page (`scripts/picks`): each option has a visual, a one-line consequence and your pick, with its open state inside it; remove stale ones.
 - Build only what the user picked, on every instance of that element; "answered" ends a round.
-- Each round ends with gates, blind judging, reviews and a report with the one decision needed.
+- Rounds before the final pick end with the picks page and the one decision needed, with no gates, judging, reviews or test runs; those run once, on the picked build.
 
 ## Judging
 - `ui-check.mjs` passes on every changed screen; read its 44px warnings, console errors and 2x crops yourself.
-- Critics judge blind (`scripts/judge`) on main reshot beside the branch with the same data: unlabelled crops in both orders plus an identical control, and no brief, notes or taste file. Muse Wonder first at xhigh (never max), then gpt-6.1-sol; Opus flags but never votes.
+- Built changes are judged blind (`scripts/judge`) on main reshot beside the branch with the same data: unlabelled crops in both orders plus an identical control, and no brief, notes or taste file. Muse Wonder first at xhigh (never max), then gpt-6.1-sol; Opus flags but never votes.
 - A change passes when it wins both orders; revert only what lost. No 1-10 scores.
 - Critics check motion clips only for overlap, clipping and lag; motion taste is the user's.
 - At most two critic rounds per screen: keep the best, and rewrite the prompt after two failed fixes.

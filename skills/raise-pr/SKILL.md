@@ -1,6 +1,6 @@
 ---
 name: raise-pr
-description: Use when opening, updating a pull request, reviewing a branch before merge, writing PR text, handling review or bot comments on an open PR, or when the user asks for PR videos, before and after screenshots, screen recordings or demo clips, even if they only say "pr", "push", "open the PR", "review this", "resolve comments" or "update the PR".
+description: Use when opening, updating a pull request, reviewing a branch before merge, writing PR text, handling review or bot comments on an open PR, or when the user asks for PR videos, walkthrough or how-to videos, before and after screenshots, screen recordings or demo clips, even if they only say "pr", "push", "open the PR", "review this", "resolve comments" or "update the PR".
 ---
 
 # Raise a PR
@@ -34,7 +34,21 @@ For a reader new to the codebase. Title says the effect; open with what breaks w
 - To attach, put `![](./file)` in the body file; `gh pr edit <n> --body-file body.md --attach file` uploads it and swaps in the link. Repeat `--attach` per file.
 - Later edits start from the live body (`gh pr view <n> --json body -q .body > body.md`) and attach only new files.
 
-Videos: `scripts/vlib.mjs` with Node, not Bun; start from `scripts/example-flow.mjs`. Each pointer action shows a magenta dot and each click or tap a ripple on their own (pass another CSS colour to `recordedPage` and `mark` when the app uses magenta), and every input action, key presses included, adds 0.8 s; phone flows record at `PHONE` and use `tap()`. Local dev, seeded accounts signed in the way the seed file or project docs say, setup outside the recording, one caption per step, 20 to 60 s, under 10 MB, check with `scripts/sheet.mjs`, undo test data, re-record when a step or layout changes but not for a copy edit.
+Videos: `scripts/vlib.mjs` with Node, not Bun; start from `scripts/example-flow.mjs`. Each pointer action shows a magenta dot and each click or tap a ripple on their own (pass another CSS colour to `recordedPage` and `mark` when the app uses magenta), and every input action, key presses included, adds 0.8 s; phone flows record at `PHONE` and use `tap()`. `finishVideo` saves `<name>.mp4`: Playwright records VP9, then ffmpeg (PATH, `FFMPEG_DIR`, then WinGet) re-encodes on the GPU with NVENC, or on the CPU with libx264 when NVENC fails or `FFMPEG_CPU=1`. Local dev, seeded accounts signed in the way the seed file or project docs say, setup outside the recording, one caption per step, 20 to 60 s, under 10 MB, check with `scripts/sheet.mjs`, undo test data, re-record when a step or layout changes but not for a copy edit. A flow that more than one person sees goes as a walkthrough instead.
+
+## Walkthrough videos
+For a flow several people share (staff and participants, a buyer and a vendor), as a PR video or a how-to for admins: `scripts/walkthrough.mjs`, starting from `scripts/example-walkthrough.mjs`.
+- Before recording, list every step in real-world order and every case the code allows: each state, limit, refusal, empty list, undo and error. Take them from the source, not memory; each becomes a scene or a beat in one, and nothing the audience will meet is left out.
+- One scene per step, with a screen per person recording at once (`scene`), so one person's tap visibly lands on the others' screens. Label each screen by role, never by account.
+- Give each scene the storage states the one before returned: a sign-in that rotates its token signs an older state out.
+- Size each screen with `viewport` (`PHONE` by default, `DESKTOP` for a laptop) so the nav and what changes are in view, and scroll to what matters.
+- Pitch captions at the audience, in their words when they sent notes: one plain line per beat (`say`), naming the exact path and button in `<b>` ("<b>Staff → People</b>", "<b>Start shift</b>"), and what it changes on the other screens. Pass a longer `ms` for two lines.
+- Before every tap, `press` rings the control with an arrow and waits; `ring` points at what changed on another screen.
+- Caption a step before its result shows, and only once its screen has finished loading (wait for the real content, not a skeleton); scroll first, then caption, and never ring a control the caption says isn't used.
+- A QR or camera step scans the real QR through `cameraBrowser`, never a typed fallback, unless the fallback is the case shown.
+- `compose` joins the scenes in the order of `cards`, which titles each card. Dark is the default; the starter's `--light` flag makes the light one.
+- Each scene makes its own test data in the state the one before left, with names no other scene uses, so a changed or new step re-records only its scene and `compose` rejoins it with the kept `<scene>/` folders.
+- Check each scene's `parts/<scene>.mp4` with `scripts/sheet.mjs` and watch the whole video once before sending it.
 
 ## Comments until clean
 Loop: list unresolved threads, sort each, batch fixes into one push, reply to and resolve every thread, wait for the re-review.

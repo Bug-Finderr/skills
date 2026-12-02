@@ -1,4 +1,5 @@
 // Helpers for captioned PR flow videos. Run flow scripts with Node, not Bun.
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -16,7 +17,7 @@ const { chromium } = await import(pathToFileURL(path.join(CACHE, core, "index.mj
 export const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 export const DESKTOP = { width: 1280, height: 800 };
 export const PHONE = { width: 390, height: 844 };
-const isPhone = (viewport) => viewport.width < 768;
+export const isPhone = (viewport) => viewport.width < 768;
 const device = (viewport) => ({ viewport, hasTouch: isPhone(viewport), isMobile: isPhone(viewport) });
 
 const TAP_COLOR = "#ec008c";
@@ -69,8 +70,9 @@ function ripple(look) {
 
 export const consoleErrors = [];
 
-export function launch() {
-  return chromium.launch({ channel: "chrome" });
+/** Chrome, with extra command-line switches in `args`. */
+export function launch(args = []) {
+  return chromium.launch({ channel: "chrome", args });
 }
 
 /** A page whose context records a video into `<outDir>/<name>/` until `finishVideo`. */
@@ -137,10 +139,36 @@ export async function settle(page, extra = 900) {
   await page.waitForTimeout(extra);
 }
 
-/** Closes the recording and saves it as `<outDir>/<name>.webm`. */
+// ffmpeg from PATH, then FFMPEG_DIR, then the WinGet build.
+const wingetBins = () => fs.globSync(`${process.env.LOCALAPPDATA}/Microsoft/WinGet/Packages/Gyan.FFmpeg*/ffmpeg-*/bin`);
+export function ffmpegBin() {
+  const bin = ["ffmpeg", ...[process.env.FFMPEG_DIR, ...wingetBins()].filter(Boolean).map((dir) => path.join(dir, "ffmpeg"))].find(
+    (candidate) => spawnSync(candidate, ["-version"], { stdio: "ignore" }).status === 0,
+  );
+  if (!bin) throw new Error("ffmpeg not found: add it to PATH or set FFMPEG_DIR");
+  return bin;
+}
+
+/** Encodes to H.264 MP4 on the GPU (NVENC), or on the CPU when NVENC fails or FFMPEG_CPU is set. Returns "gpu" or "cpu". */
+export function encodeClip(src, dest) {
+  const ffmpeg = ffmpegBin();
+  const run = (codec) =>
+    spawnSync(
+      ffmpeg,
+      ["-hide_banner", "-loglevel", "error", "-y", "-i", src, ...codec, "-pix_fmt", "yuv420p", "-movflags", "+faststart", dest],
+      { encoding: "utf8" },
+    );
+  const gpu = ["-c:v", "h264_nvenc", "-preset", "p6", "-tune", "hq", "-rc", "vbr", "-cq", "28", "-b:v", "0"];
+  if (!process.env.FFMPEG_CPU && run(gpu).status === 0) return "gpu";
+  const cpu = run(["-c:v", "libx264", "-preset", "medium", "-crf", "24"]);
+  if (cpu.status !== 0) throw new Error(`ffmpeg failed: ${cpu.stderr.slice(-400)}`);
+  return "cpu";
+}
+
+/** Closes the recording and saves it as `<outDir>/<name>.mp4`. */
 export async function finishVideo(page, outDir, name) {
   const video = page.video();
   await page.context().close();
-  fs.renameSync(await video.path(), path.join(outDir, `${name}.webm`));
+  encodeClip(await video.path(), path.join(outDir, `${name}.mp4`));
   fs.rmSync(path.join(outDir, name), { recursive: true, force: true });
 }
