@@ -1,0 +1,47 @@
+// Run inside a linked worktree: copies the git-ignored local files it needs from the main checkout.
+// Never overwrites, so running it twice is safe.
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+
+function git(cwd: string, args: string[], stdin?: string): string {
+  const run = Bun.spawnSync(["git", ...args], { cwd, stdin: stdin === undefined ? "ignore" : Buffer.from(stdin) });
+  // check-ignore exits 1 when nothing matches, which is not an error.
+  if (run.exitCode !== 0 && !(args[0] === "check-ignore" && run.exitCode === 1)) {
+    throw new Error(`git ${args.join(" ")} failed: ${run.stderr.toString().trim()}`);
+  }
+  return run.stdout.toString();
+}
+
+const here = resolve(git(process.cwd(), ["rev-parse", "--show-toplevel"]).trim());
+const main = resolve(dirname(git(here, ["rev-parse", "--path-format=absolute", "--git-common-dir"]).trim()));
+if (here === main) {
+  console.log("This is the main checkout; run it inside a linked worktree.");
+  process.exit(0);
+}
+
+// A worktree inside the main checkout already loads its CLAUDE.local.md from the parent folder.
+const nested = !relative(main, here).startsWith("..");
+const wanted = new Set([...(nested ? [] : ["CLAUDE.local.md"]), ".claude/settings.local.json", ".claude/rules"]);
+const includeFile = join(main, ".worktreeinclude");
+if (existsSync(includeFile)) {
+  const matches = git(main, ["ls-files", "-z", "--others", "--ignored", "--directory", `--exclude-from=${includeFile}`]);
+  const ignored = git(main, ["check-ignore", "-z", "--stdin"], matches);
+  for (const path of ignored.split("\0")) if (path) wanted.add(path.replace(/\/$/, ""));
+}
+
+const copied: string[] = [];
+function copyMissing(rel: string) {
+  const src = join(main, rel);
+  if (statSync(src).isDirectory()) {
+    for (const child of readdirSync(src)) copyMissing(join(rel, child));
+    return;
+  }
+  const dest = join(here, rel);
+  if (existsSync(dest)) return;
+  mkdirSync(dirname(dest), { recursive: true });
+  copyFileSync(src, dest);
+  copied.push(rel.replaceAll("\\", "/"));
+}
+for (const rel of wanted) if (existsSync(join(main, rel))) copyMissing(rel);
+
+console.log(copied.length ? `Copied from ${main}:\n${copied.map((p) => `  ${p}`).join("\n")}` : "Nothing to copy; every file is already here.");

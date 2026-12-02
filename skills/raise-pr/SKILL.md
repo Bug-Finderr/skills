@@ -1,6 +1,6 @@
 ---
 name: raise-pr
-description: Use when opening, updating a pull request, reviewing a branch before merge, writing PR text, handling review or bot comments on an open PR, or when the user asks for PR videos, walkthrough or how-to videos, before and after screenshots, screen recordings or demo clips, even if they only say "pr", "push", "open the PR", "review this", "resolve comments" or "update the PR".
+description: Use when opening, updating a pull request, reviewing a branch before merge, writing PR text, handling review or bot comments on an open PR, or when the user asks for PR videos, walkthrough or how-to videos, before and after screenshots, screen recordings or demo clips, even if they only say "pr", "push", "open the PR", "review this", "finish", "ship", "release when done", "resolve comments" or "update the PR".
 ---
 
 # Raise a PR
@@ -53,7 +53,7 @@ For a flow several people share (staff and participants, a buyer and a vendor), 
 ## Comments until clean
 Loop: list unresolved threads, sort each, batch fixes into one push, reply to and resolve every thread, wait for the re-review.
 - Threads go through the `gh pr-review` extension (`gh extension install agynio/gh-pr-review`), each with `-R owner/repo`: `threads list <n> --unresolved`, `comments reply --pr <n> --thread-id <id> --body ...`, `threads resolve --pr <n> --thread-id <id>`.
-- After each push, wait for CI with one background `gh pr checks <n> --watch --fail-fast`, never a sleep-and-poll loop.
+- After a push that runs CI (no `[skip ci]`, and `gh pr checks <n>` lists checks), wait with one background `gh pr checks <n> --watch --fail-fast`, never a sleep-and-poll loop.
 
 | Comment | Action |
 |---|---|
@@ -63,4 +63,12 @@ Loop: list unresolved threads, sort each, batch fixes into one push, reply to an
 | Over-protective or out of scope | Decline in one line |
 | Repeat of a declined point | Point to the earlier answer |
 
-Done when every PR has zero open threads, a passing AI review on the latest head and green CI. Never merge. Report the links, what each fixes, what reviews caught or were declined, diff size, anything untested, and who does what after merge.
+Done when every PR has zero open threads, a passing AI review on the latest head, and green CI, or green local checks stated in the PR text when the head skips CI. Merge only in Finish mode. Report the links, what each fixes, what reviews caught or were declined, diff size, anything untested, and who does what after merge.
+
+## Finish
+When the user says "review", "finish", "ship" or "release when done" on a PR, after the loop above:
+1. Rules: one clean reviewer per rules file (project, global, and any backend or area rules file the project names), line by line over the diff, commit messages and PR text.
+2. Cut: one agent per area in parallel drops fluff, comments the code already says and code nothing needs. Aim for a small or negative effective delta, not an extreme one, with behaviour unchanged. On "review", list the cuts in the report instead of applying them.
+3. Size: `bash scripts/delta.sh <base>...HEAD` before and after the cut (it skips lockfiles, generated, snapshot and binary files); report additions, removals and net.
+4. Re-review the trimmed commit with a fresh agent, then a final codex pass whose prompt says: "Report only bugs that can happen in production or that a user, or an agent acting as one, can exploit. Over-protective asks are out of scope, and so are points already declined on this PR. The project rules decide whether a PR needs an issue."
+5. Merge or release only as the trigger said ("review" stops at the report), then delete the branch locally and on the remote and remove its worktree.
