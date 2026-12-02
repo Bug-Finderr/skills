@@ -1,7 +1,7 @@
 // Run inside a linked worktree: copies the git-ignored local files it needs from the main checkout.
 // Never overwrites, so running it twice is safe.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 function git(cwd: string, args: string[], stdin?: string): string {
   const run = Bun.spawnSync(["git", ...args], { cwd, stdin: stdin === undefined ? "ignore" : Buffer.from(stdin) });
@@ -20,7 +20,8 @@ if (here === main) {
 }
 
 // A worktree inside the main checkout already loads its CLAUDE.local.md from the parent folder.
-const nested = !relative(main, here).startsWith("..");
+const fromMain = relative(main, here);
+const nested = !fromMain.startsWith("..") && !isAbsolute(fromMain);
 const wanted = new Set([...(nested ? [] : ["CLAUDE.local.md"]), ".claude/settings.local.json", ".claude/rules"]);
 const includeFile = join(main, ".worktreeinclude");
 if (existsSync(includeFile)) {
