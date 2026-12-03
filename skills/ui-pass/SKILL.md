@@ -5,7 +5,7 @@ description: You MUST use this before building or reviewing any web UI, UX, moti
 
 # UI pass
 
-Project rules and the user's own words win. Script usage, config and traps are in `reference.md`.
+Project rules, the project's component library and the user's own words win, over modern-web-guidance too. Script usage, config and traps are in `reference.md`.
 
 - Before proposing, building or reviewing, read `taste.md`, the project's taste file and the matching sections of each `guides/*/AGENTS.md` when present.
 - Before calling a change done, `ui-check.mjs` passes on every changed screen and you read its 44px warnings, console errors and 2x crops for spacing, alignment and wrapping between blocks.
@@ -15,7 +15,7 @@ Project rules and the user's own words win. Script usage, config and traps are i
 - For a second opinion, brief a fresh agent with `review.md`. Then stop: it is not a pass.
 
 ## Setup: nothing changes yet
-- Research every rule and skill that touches UI (file and line), the live UI and real-visitor vitals, and outside methods with evidence they beat a plain prompt.
+- Research every rule and skill that touches UI (file and line), the live UI and real-visitor vitals, outside methods with evidence they beat a plain prompt, and one modern-web-guidance `legacy-scan` of the source for old idioms worth modernizing.
 - Publish one designed page: polish or redesign, decisions with your recommendation each, the user's three gates (pick a direction, approve the pilot, final review), scoring, keep/edit/cut per rule, and skills on, name-only or off. Then stop.
 - Apply what the user approves: UI rules in one path-scoped rules file (extend the project's own); skills that contradict the look off, style skills name-only.
 - The rules file points to design guides, never summarises them: each `guides/*/AGENTS.md` here and any the project names.

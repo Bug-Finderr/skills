@@ -36,7 +36,6 @@ The author's taste across projects, one rule per line; fork the repo to keep you
 - A public page's one main action and the fields beside it use the largest size, 44px at every width.
 - Fields fill their column, and a row's fields split it evenly unless their content needs otherwise.
 - On touch screens (`pointer: coarse`) every control has a 44px touch area (an invisible extension where it looks smaller); icon buttons keep their desktop size, and desktop keeps the dense sizes.
-- Inputs there use 16px text so the page doesn't zoom.
 - The control confirms itself (Copied, Saved); no toast on top.
 
 ## Phones

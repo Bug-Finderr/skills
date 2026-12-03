@@ -74,7 +74,7 @@ export default {
 
 ## Mobile ladder
 - Before each review: `--all-widths`, with and without `--reduce`.
-- Speed: Lighthouse mobile at 6x CPU on the home page and one signed-in screen, before and after.
+- Speed: a cold-load trace of the home page and one signed-in screen, before and after, through the Chrome DevTools MCP: `emulate` at 6x CPU with a phone viewport, then `performance_start_trace` with `ignoreCache`. Its `lighthouse_audit` covers accessibility and best practices, never speed.
 - End of the pass: the real phone for keyboard, collapsing browser bars, Back on every overlay, scroll feel and a trace.
 - After release: real-visitor web vitals before and after.
 
