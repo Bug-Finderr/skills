@@ -72,7 +72,7 @@ Done when every PR has zero open threads, a passing AI review on the latest head
 ## Finish
 When the user says "review", "finish", "ship" or "release" on a PR, after the loop above:
 1. Rules: one clean reviewer per rules file (project, global, and any backend or area rules file the project names), line by line over the diff, docs and PR text.
-2. Cut: one agent per area in parallel drops fluff, comments the code already says and code nothing needs. Aim for a small or negative effective delta, not an extreme one, with behaviour unchanged. On "review", list the cuts in the report instead of applying them.
+2. Cut: one agent per area in parallel drops fluff, comments the code already says and code nothing needs. Aim for a small or negative effective delta, not an extreme one, with behaviour unchanged.
 3. Size: `bash scripts/delta.sh <base>...HEAD` before and after the cut; report additions, removals and net.
 4. Re-review the trimmed commit with a fresh agent and a final Codex pass, both told: "Report only bugs that can happen in production or that a user, or an agent acting as one, can exploit. Over-protective asks are out of scope, and so are points already declined on this PR. The project rules decide whether a PR needs an issue."
 5. Merge (squash) or release only when the user says so ("review" stops at the report), then delete the branch locally and on the remote and remove its worktree and temp files.
