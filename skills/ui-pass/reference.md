@@ -65,6 +65,7 @@ export default {
 ## Checks critics miss
 - Read crops for: theme colours only, one accent per screen; one heading style per role; panels matching their siblings' padding and edges; even spacing between blocks; the main action visible at 390px without scrolling; no awkward wraps; shared empty, loading and error parts; nothing added or removed unless the brief lists it.
 - Measure against main what models barely see: line height, radius, control sizes and colours per row, key colours, and a scroll recording of each open menu, where more than 1px of drift is jitter.
+- Checks don't gate side-by-side alignment: measure each pair's visible top and bottom in one frame after entrance motion settles, counting any ring or outline drawn outside the box.
 
 ## AI tells
 - UI: cream with a serif display face and a terracotta accent, italic accent words in headings, numbered 01/02/03 labels, small uppercase mono labels everywhere, pills and the same radius and shadow on every box, purple-blue gradients and glass, emoji as icons, stat tiles that aren't the point, a small heading above the real one.
@@ -87,6 +88,12 @@ export default {
 - A sleeping or locked laptop kills every process.
 - A dev server can serve stale CSS after many edits: check a computed style before trusting a shot.
 - Exit keyframes need fill-mode forwards, or a closing popup flashes back before it unmounts.
+- Reduced motion is unknown during server render: neutralise motion in CSS under `prefers-reduced-motion` instead of gating classes in markup.
+- A transition whose duration reads an undefined CSS variable doesn't run at all: define the token before using it.
+- Tween an inner element, never one whose transform layout classes also set; animation libraries fold the two together.
+- Scroll-scrubbed elements carry no CSS transition on the scrubbed properties.
+- Headless Playwright without `channel: "chrome"` renders WebGL in software, so its frame rates are wrong.
+- Playwright's screencast caps any recording at about 22 unique frames a second.
 - Android pans the page under the keyboard unless the viewport meta sets `interactive-widget=resizes-content`; headless runs can't press Back.
 - The tracker uses one picture per screen to stay under an artifact's file limits.
 - Base UI focus guards raise axe `aria-hidden-focus`; treat it as a known false positive.

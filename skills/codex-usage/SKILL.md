@@ -1,6 +1,6 @@
 ---
 name: codex-usage
-description: Use when sending work to the codex CLI - second opinions, code reviews, image generation, bulk file work.
+description: Use when sending work to Codex, through the codex CLI or T3 Code's delegate_task - second opinions, code reviews, image generation, bulk file work, and follow-ups on a Codex session.
 ---
 
 # Codex CLI usage
@@ -9,7 +9,7 @@ Use codex wherever a different model family or a separate context helps, giving 
 
 ## How
 
-Run from bash, not `cmd /c`, and always pass the model and reasoning effort:
+Under T3 Code, start a fresh Codex job with T3's `delegate_task` to the Codex provider instead of this CLI: it runs as its own thread with no wrapper or 10-minute cap. Everywhere else, run from bash, not `cmd /c`, and always pass the model and reasoning effort:
 
 ```bash
 codex exec --skip-git-repo-check -C "/path/to/workdir" -m <model> -c model_reasoning_effort=high \
@@ -35,6 +35,7 @@ codex exec --skip-git-repo-check -C "/path/to/workdir" -m <model> -c model_reaso
 - `resume` adds to the same session: use it when the next round should build on what codex saw, such as re-checking fixes from its review.
 - `fork` copies the session into a new one with a new id and leaves the original untouched: use it for a parallel follow-up, or a side question that should not clutter the main thread.
 - Start fresh for unrelated work, or when the read must not lean on earlier rounds.
+- A thread T3 Code made is only ever forked, never resumed, which would add to that thread.
 - Never `--last`: it can pick another session's run.
 - Both re-send the whole history, so a long session costs that many input tokens again.
 
