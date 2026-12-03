@@ -39,11 +39,12 @@ Videos: `scripts/vlib.mjs` with Node; start from `scripts/example-flow.mjs`. It 
 
 ## Walkthrough videos
 For a flow several people share (staff and participants, a buyer and a vendor), as a PR video or a how-to for admins: `scripts/walkthrough.mjs`, starting from `scripts/example-walkthrough.mjs`.
-- Before recording, list every step in real-world order and every case the code allows: each state, limit, refusal, empty list, undo and error. Take them from the source, not memory; each becomes a scene or a beat in one.
+- Before recording, list each audience's steps in real-world order from the source, not memory, plus the refusals and errors that audience will actually hit; each becomes a scene or a beat in one.
+- One video per audience, under about 4 minutes; a later audience's video covers only what it adds.
 - One scene per step, with a screen per person recording at once (`scene`). Label each screen by role, never by account.
 - Give each scene the storage states the one before returned: a sign-in that rotates its token signs an older state out.
 - Size each screen with `viewport` (`PHONE` by default, `DESKTOP` for a laptop) so the nav and what changes are in view, and scroll to what matters.
-- Pitch captions at the audience, in their words when they sent notes: one plain line per beat (`say`), and a longer `ms` for two lines.
+- Pitch captions at the audience, in their words when they sent notes: one short line per beat (`say`), a longer `ms` for two lines, and no caption for what the screen already says.
 - Each caption names the exact path and button in `<b>` ("<b>Staff → People</b>", "<b>Start shift</b>") and what it changes on the other screens.
 - Before every tap, `press` rings the control with an arrow and waits; `ring` points at what changed on another screen.
 - Caption a step before its result shows, and only once its screen shows real content, not a skeleton.

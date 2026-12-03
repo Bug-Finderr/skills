@@ -9,10 +9,10 @@ Use codex wherever a different model family or a separate context helps, giving 
 
 ## How
 
-Run from bash, not `cmd /c`, and always pass the reasoning effort. Leave out `-m` so the run uses the model set in `~/.codex/config.toml`, unless the task names another:
+Run from bash, not `cmd /c`. Leave out `-m` and the reasoning effort so the run uses `~/.codex/config.toml`; pass `-c model_reasoning_effort=...` only for another level:
 
 ```bash
-codex exec --ephemeral --skip-git-repo-check -C "/path/to/workdir" -c model_reasoning_effort=high \
+codex exec --ephemeral --skip-git-repo-check -C "/path/to/workdir" \
   -o answer-<sha>-<time>.md "prompt" -i screenshot.png </dev/null 2>err.log
 ```
 
@@ -27,14 +27,13 @@ codex exec --ephemeral --skip-git-repo-check -C "/path/to/workdir" -c model_reas
 - Never wrap codex in the shell's `timeout` command.
 - Wait for the exit notice, with no sleep or polling loops.
 - The stderr header carries `session id: <uuid>`; save it when the run keeps its session.
-- A typo in reasoning effort fails only after about a minute (server 400).
-- Code review, from inside the repo (review has no `-C`) and with no prompt: `codex exec review --ephemeral --uncommitted` (or `--base main`, or `--commit <sha>`) `-c model_reasoning_effort=high -o review-<sha>-<time>.md </dev/null`.
+- Code review, from inside the repo (review has no `-C`) and with no prompt: `codex exec review --ephemeral --uncommitted` (or `--base main`, or `--commit <sha>`) `-o review-<sha>-<time>.md </dev/null`.
 - A review that needs a brief, such as PR text, is a plain `codex exec -s read-only` run whose prompt names the head commit and the diff command (`git diff main...<sha>`).
 - Read-only has no network: save the PR text to a file first (`gh pr view <n> --json title,body`) and name that file in the prompt.
 
 ## Follow-ups
 
-`codex exec resume <id> "prompt"` and `codex exec fork <id> "prompt"` take `-c model_reasoning_effort=...` and `-o`, and need `</dev/null` too. They have no `-C` or `-s`: run them from the target directory, and set the sandbox with `-c sandbox_mode='"read-only"'`.
+`codex exec -C <dir> -s read-only resume <id> "prompt"` and the same with `fork` take `-o` and need `</dev/null` too; `-C` and `-s` go before the subcommand.
 
 - `resume` adds to the same session: use it when the next round should build on what codex saw, such as re-checking fixes from its review.
 - `fork` copies the session into a new one with a new id and leaves the original untouched: use it for a parallel follow-up, or a side question that should not clutter the main thread.
@@ -60,15 +59,4 @@ Plugins from `~/.codex/config.toml` load headless; name a skill in the prompt to
 
 - Workflows and subagents only write the prompt file; the main loop runs codex.
 - A subagent's `model` takes only Claude models, and its turn ends before a background exit notice arrives.
-- When a workflow truly needs codex output mid-run, a Haiku wrapper labelled `gpt:...` starts codex detached with its own `-o` and err files, saves the PID, and blocks on that process with 570 s waits, each in a tool call with `timeout: 600000`, until it exits:
-
-```powershell
-$p = Start-Process codex -ArgumentList 'exec','--ephemeral','--skip-git-repo-check','-C',"`"$dir`"",'-c','model_reasoning_effort=high','-o',"`"$dir\answer.md`"",'-' `
-  -RedirectStandardInput prompt.md -RedirectStandardOutput out.log -RedirectStandardError err.log -WindowStyle Hidden -PassThru
-$p.Id
-# next call, again until it stops throwing ProcessNotTerminated:
-Wait-Process -Id <pid> -Timeout 570
-```
-
-- Start-Process joins arguments with spaces without quoting, so keep the embedded quotes around paths.
-- In bash: `nohup codex exec --ephemeral ... -o answer.md - <prompt.md >out.log 2>err.log & echo $!`, then `timeout 570 tail --pid=<pid> -f /dev/null`, which times out the wait, never codex; exit 124 means still running (GNU `tail`, so not macOS).
+- When a workflow truly needs codex output mid-run, a Haiku wrapper labelled `gpt:...` starts it detached with its own `-o` and err files (`nohup codex exec --ephemeral ... -o answer.md - <prompt.md >out.log 2>err.log & echo $!`), then waits in repeated calls, each under the Bash tool's foreground limit: `timeout 100 tail --pid=<pid> -f /dev/null`, where exit 124 means still running (GNU `tail`, so not macOS).
