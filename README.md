@@ -4,9 +4,10 @@ My agent skills, straight from `~/.claude/skills`. Opinionated: they encode how 
 
 | Skill | What it does |
 |---|---|
-| [`raise-pr`](skills/raise-pr/SKILL.md) | Takes a PR from proof to merge-ready: regression tests that compare old and new, parallel AI reviews, a plain-language description, optional captioned flow videos, and a loop over review comments until none are open. |
-| [`ui-pass`](skills/ui-pass/SKILL.md) | Runs a UI and UX polish or redesign pass with the user in the loop only where it counts: research and a setup page before any change, picks pages for every decision, blind critics, gates on every screen, and a final cut checked pixel by pixel. Ships scripts for screen shots, blind judging, picks pages and motion recording. |
-| [`codex-usage`](skills/codex-usage/SKILL.md) | Drives the OpenAI Codex CLI (`codex exec`) from Claude for second opinions, code reviews, image reading and document work, and covers the traps: the stdin hang, image flags that swallow the prompt, flags that are silently ignored, and runs that look finished before they are. |
+| [`raise-pr`](skills/raise-pr/SKILL.md) | Takes a finished change from proof to merge: tests, independent AI reviews, plain-language PR text, optional demo videos, and review comments worked until none are open. |
+| [`ui-pass`](skills/ui-pass/SKILL.md) | Guides any UI work, from one screen to a full polish pass with the user in the loop: my taste, the known traps, and checks at phone and laptop width. |
+| [`codex-usage`](skills/codex-usage/SKILL.md) | Drives the OpenAI Codex CLI from another agent for second opinions, reviews, image and document work, and covers its traps. |
+| [`worktree-ready`](skills/worktree-ready/SKILL.md) | Gets a fresh git worktree ready to work in: ignored local files, dependencies, generated types, a free dev port and a typecheck. |
 
 ## Install
 
@@ -19,7 +20,7 @@ Pick one route. Using both gives you every skill twice.
 /plugin install bf@bug-finderr
 ```
 
-Skills then show up as `/bf:raise-pr`, `/bf:codex-usage` and `/bf:ui-pass`, and Claude also picks them on its own when a task matches.
+Skills then show up as `/bf:<skill>`, and Claude also picks them on its own when a task matches.
 
 **Get updates automatically.** Claude Code turns auto-update off for marketplaces outside Anthropic's own, so switch it on once:
 
@@ -33,7 +34,7 @@ Skills then show up as `/bf:raise-pr`, `/bf:codex-usage` and `/bf:ui-pass`, and 
   }
   ```
 
-After that, Claude Code checks in the background within about ten minutes of your first message in a session. When something changed you'll see `Plugin updated: bf · Run /reload-plugins to apply`. Every commit to `main` counts as a new version.
+After that, Claude Code checks in the background, and when something changed you'll see `Plugin updated: bf · Run /reload-plugins to apply`. Every commit to `main` counts as a new version.
 
 To update by hand instead: `claude plugin update bf@bug-finderr`.
 
@@ -48,9 +49,10 @@ This route has no update notices. Run `npx skills@latest update -g` now and then
 ## Requirements
 
 - `raise-pr`: the GitHub CLI (`gh`) with the [gh-pr-review](https://github.com/agynio/gh-pr-review) extension, and the [Codex CLI](https://github.com/openai/codex) for the second review.
-- `raise-pr` videos: Node, Google Chrome, `playwright-core` 1.64 or newer in bun's cache (`bun add -g playwright-core`) and Playwright's ffmpeg (`npx playwright-core install ffmpeg`).
+- `raise-pr` videos: Node, Google Chrome, `playwright-core` 1.64 or newer in bun's cache (`bun add -g playwright-core`), Playwright's ffmpeg (`npx playwright-core install ffmpeg`), ffmpeg with ffprobe and SVT-AV1 on PATH (`winget install Gyan.FFmpeg`), and `oxipng` for stills.
 - `codex-usage`: the Codex CLI.
-- `ui-pass`: Node, Google Chrome, `playwright` and `@axe-core/playwright` installed in the project, ImageMagick 7, ffmpeg with ffprobe, Playwright's video encoder (`npx playwright install ffmpeg`), an OpenRouter key for the Muse Wonder judge, and the Codex CLI for the gpt judge.
+- `worktree-ready`: Bun and Git.
+- `ui-pass`: Node, Google Chrome, `playwright` and `@axe-core/playwright` installed in the project, ImageMagick 7, ffmpeg with ffprobe, Playwright's video encoder (`npx playwright install ffmpeg`), an OpenRouter key and the Codex CLI for the two judges, and the modern-web-guidance plugin (`/plugin marketplace add GoogleChrome/modern-web-guidance`, then `/plugin install modern-web-guidance@googlechrome`).
 - `ui-pass` guides: do your own UI and UX research first (layout, states, copy, motion) and save each guide as a folder with an `AGENTS.md` in `skills/ui-pass/guides/`, which git ignores. With the plugin install, updates replace that folder, so keep guides elsewhere and name them in your project's UI rules. `taste.md` is my taste; fork the repo to keep yours.
 
 ## License

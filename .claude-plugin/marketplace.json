@@ -10,9 +10,9 @@
     {
       "name": "bf",
       "source": "./",
-      "description": "Opinionated skills for raising PRs end to end, driving the Codex CLI from Claude and running UI polish passes.",
+      "description": "Opinionated skills for raising PRs end to end, driving the Codex CLI from Claude, running UI polish passes and getting new worktrees ready.",
       "category": "engineering",
-      "keywords": ["pull-requests", "code-review", "codex", "ui", "design-review", "skills"]
+      "keywords": ["pull-requests", "code-review", "codex", "ui", "design-review", "skills", "git-worktree"]
     }
   ]
 }

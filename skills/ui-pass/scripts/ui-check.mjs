@@ -28,7 +28,7 @@ const widths = has("all-widths") ? [360, 390, 768, 1440] : flag("widths", "390,1
 const scale = Number(flag("scale", "1"));
 const shots = !has("no-shots");
 
-const env = flag("env", undefined);
+const env = flag("env");
 const screens = JSON.parse(readFileSync(resolve(config.screens), "utf8"))
   .filter((s) => !s.skip && s.env === env && (prefixes.length === 0 || prefixes.some((p) => (has("exact") ? s.id === p : s.id.startsWith(p)))))
   .sort((a, b) => Number(Boolean(a.mutates)) - Number(Boolean(b.mutates)));
@@ -150,7 +150,33 @@ function measure(touch) {
         .filter((el) => visible(el) && el.getBoundingClientRect().width > 2 && parseFloat(getComputedStyle(el).fontSize) < 16)
         .map((el) => `${name(el)} ${getComputedStyle(el).fontSize}`)
     : [];
-  return { pageOverflow: document.documentElement.scrollWidth - vw, overflow, small, nearTouch, tinyInputs };
+  // Control boxes for size and alignment checks; a box-shadow ring (a pixel bevel) counts towards the visible size.
+  const ring = (el) => {
+    const m = getComputedStyle(el).boxShadow.match(/(-?\d+)px (-?\d+)px (-?\d+)px (\d+)px( inset)?/);
+    return m && !m[5] && m[1] === "0" && m[2] === "0" && m[3] === "0" ? Number(m[4]) : 0;
+  };
+  const controls = [
+    ...document.querySelectorAll(
+      "button, [data-slot=button], input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea, [data-slot=combobox-chips], [role=tab]",
+    ),
+  ]
+    .filter((el) => visible(el) && el.getBoundingClientRect().width > 2 && !el.closest("[data-slot=combobox-chips] *"))
+    .slice(0, 150)
+    .map((el) => {
+      const r = el.getBoundingClientRect();
+      const g = ring(el);
+      const field = /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || el.dataset.slot === "combobox-chips";
+      return {
+        n: name(el).slice(0, 50),
+        k: field ? "field" : el.getAttribute("role") === "tab" ? "tab" : "button",
+        x: Math.round(r.left - g),
+        y: Math.round(r.top + window.scrollY - g),
+        w: Math.round(r.width + 2 * g),
+        h: Math.round(r.height + 2 * g),
+        f: parseFloat(getComputedStyle(el).fontSize),
+      };
+    });
+  return { pageOverflow: document.documentElement.scrollWidth - vw, overflow, small, nearTouch, tinyInputs, controls };
 }
 
 const reportFile = join(out, "report.json");
@@ -227,7 +253,7 @@ for (const screen of screens) {
       if (screen.steps) await new AsyncFunction("page", "width", screen.steps)(visiblePage, width);
       await page.waitForTimeout(400);
       Object.assign(entry, await page.evaluate(measure, touch));
-      const axe = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+      const axe = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).disableRules(screen.axeSkip ?? []).analyze();
       entry.axe = axe.violations
         .filter((v) => v.impact === "serious" || v.impact === "critical")
         .map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].target.join(" ")}`);

@@ -1,5 +1,5 @@
 // Contact sheet of a recorded video, to check captions and steps without watching it.
-// Usage: node sheet.mjs <video.webm> [stepSeconds=1.5]  ->  <video.webm>.sheet.png
+// Usage: node sheet.mjs <video.mp4> [stepSeconds=1.5]  ->  <video.mp4>.sheet.png
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -17,10 +17,7 @@ const { height, duration } = await page.evaluate(
     v.src = src;
     v.muted = true;
     await new Promise((r) => (v.onloadeddata = r));
-    // Playwright's webm reports no duration until played through; seeking far reveals it.
-    v.currentTime = 1e6;
-    await new Promise((r) => (v.onseeked = r));
-    const duration = v.currentTime || v.duration;
+    const duration = v.duration;
     const times = [];
     for (let t = 0; t < duration; t += step) times.push(t);
     const cols = v.videoHeight > v.videoWidth ? 8 : 4;

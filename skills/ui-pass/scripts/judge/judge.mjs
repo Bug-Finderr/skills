@@ -1,4 +1,4 @@
-// Needs magick, curl, OPENROUTER_API_KEY and a signed-in codex CLI; nothing telling which side is new may sit in --out while judges run.
+// Nothing telling which side is new may sit in --out while judges run.
 import { execFileSync, spawn } from "node:child_process";
 import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -125,7 +125,7 @@ async function codex(files, answer) {
   });
   const log = openSync(`${answer}.err`, "w");
   const listed = `${prompt}\nThe attached images, in order: ${files.map((f) => f.label).join("; ")}.`;
-  await run("codex", ["exec", "--skip-git-repo-check", "-C", blank, "-s", "read-only", "-m", "gpt-6.1-sol", "-c", "model_reasoning_effort=high",
+  await run("codex", ["exec", "--ephemeral", "--skip-git-repo-check", "-C", blank, "-s", "read-only", "-c", "model_reasoning_effort=high",
     "-o", answer, listed, ...copies.flatMap((c) => ["-i", c])], ["ignore", log, log]);
   closeSync(log);
   rmSync(blank, { recursive: true });

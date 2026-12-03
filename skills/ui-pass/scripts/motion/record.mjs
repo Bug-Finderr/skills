@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { encodeClip, ffmpeg } from "../ffmpeg.mjs";
 import { HEIGHT, TOUCH_ARGS } from "../viewports.mjs";
 
 const args = process.argv.slice(2);
@@ -24,7 +25,6 @@ const positional = args.filter((a, i) => !a.startsWith("--") && !valued.has(args
 const [set, ...prefixes] = positional;
 const withData = args.includes("--data");
 const widthsWanted = flag("widths", "390,1440").split(",").map(Number);
-// One job keeps frame timing exact on a busy machine.
 const JOBS = Number(flag("jobs", "3"));
 const SCRATCH = join(tmpdir(), "ui-pass-motion", `${set}-${process.pid}`);
 
@@ -100,7 +100,7 @@ async function take(browser, m, width, mode, scratch) {
 
 // End of the magenta flash: the first frame after the last magenta one.
 function flashEnd(raw) {
-  const buf = execFileSync("ffmpeg", ["-v", "error", "-i", raw, "-vf", "fps=25,scale=2:2:flags=area,format=rgb24", "-f", "rawvideo", "-"], { maxBuffer: 1 << 28 });
+  const buf = execFileSync(ffmpeg, ["-v", "error", "-i", raw, "-vf", "fps=25,scale=2:2:flags=area,format=rgb24", "-f", "rawvideo", "-"], { maxBuffer: 1 << 28 });
   const frames = buf.length / 12;
   let last = -1;
   for (let i = 0; i < frames; i++) {
@@ -112,19 +112,14 @@ function flashEnd(raw) {
 }
 
 function encode(raw, cut, dest) {
-  execFileSync("ffmpeg", [
-    "-v", "error", "-y", "-ss", cut.toFixed(2), "-i", raw,
-    "-vf", "scale=in_range=tv:out_range=tv,format=yuv420p",
-    "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "24", "-row-mt", "1", "-deadline", "good", "-cpu-used", "3",
-    "-color_range", "tv", "-an", dest,
-  ]);
+  encodeClip(["-ss", cut.toFixed(2), "-i", raw, "-vf", "scale=in_range=tv:out_range=tv,format=yuv420p", "-color_range", "tv", "-an"], dest);
 }
 
 function strip(video, width, dest, scratch) {
   const dir = join(scratch, "frames");
   mkdirSync(dir, { recursive: true });
   const { frame, cols } = STRIP[width];
-  execFileSync("ffmpeg", ["-v", "error", "-i", video, "-vf", `fps=10,scale=${frame}:-1`, join(dir, "f%03d.png")]);
+  execFileSync(ffmpeg, ["-v", "error", "-i", video, "-vf", `fps=10,scale=${frame}:-1`, join(dir, "f%03d.png")]);
   const files = readdirSync(dir).sort();
   // A list file: one argument per frame passes Windows' command-line limit.
   const named = files.map((f, i) => {
@@ -163,7 +158,7 @@ async function record(browser, m, width) {
       copyFileSync(raw, join(out, `${m.id}@${width}.noflash.webm`));
       throw new Error("no flash found in the video");
     }
-    const dest = join(out, `${m.id}@${width}.webm`);
+    const dest = join(out, `${m.id}@${width}.mp4`);
     encode(raw, cut, dest);
     row.frames = strip(dest, width, join(out, `${m.id}@${width}.strip.png`), scratch);
     row.problems = problems;

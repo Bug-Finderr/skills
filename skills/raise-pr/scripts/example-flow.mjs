@@ -1,10 +1,10 @@
-// Starter for one flow video; copy it next to your outputs. Run with Node, not Bun.
+// Starter for one flow video; copy it next to your outputs. Run with Node, not Bun; `--codec <name>` swaps AV1 for another format in vlib's CODECS.
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Absolute path of this skill's scripts/vlib.mjs.
 const VLIB = "<skill-dir>/scripts/vlib.mjs";
-const { consoleErrors, finishVideo, launch, plainPage, PHONE, recordedPage, say } = await import(
+const { codecArg, consoleErrors, finishVideo, launch, plainPage, PHONE, recordedPage, say } = await import(
   pathToFileURL(VLIB).href
 );
 
@@ -22,7 +22,7 @@ try {
   // Sign in and open the screen.
   await say(page, "What the viewer is looking at, in plain words.", 3000);
 } finally {
-  await finishVideo(page, OUT, NAME);
+  await finishVideo(page, OUT, NAME, { codec: codecArg() });
   await browser.close();
   console.log(consoleErrors.length ? consoleErrors.join("\n") : "no console errors");
 }
