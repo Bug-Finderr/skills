@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-import { ffmpegBin, isPhone, launch, PHONE } from "./vlib.mjs";
+import { AV1, isPhone, launch, PHONE } from "./vlib.mjs";
 
 /** Colours for the frame, cards and captions. */
 const THEMES = {
@@ -186,7 +186,7 @@ export function cameraBrowser(png, dir) {
   // Scanners such as qr-scanner read only the middle two-thirds of the frame (480 px of 720), so the code stays inside it.
   // Chrome loops the file, so one second is enough.
   const vf = "scale=420:420:flags=neighbor,pad=1280:720:(ow-iw)/2:(oh-ih)/2:white,format=yuv420p";
-  execFileSync(ffmpegBin(), ["-y", "-loglevel", "error", "-loop", "1", "-i", png, "-t", "1", "-vf", vf, "-r", "15", y4m]);
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-loop", "1", "-i", png, "-t", "1", "-vf", vf, "-r", "15", y4m]);
   return launch([
     "--use-fake-ui-for-media-stream",
     "--use-fake-device-for-media-stream",
@@ -194,10 +194,6 @@ export function cameraBrowser(png, dir) {
   ]);
 }
 
-// H.264 on the GPU (NVENC) when it works, else on the CPU; FFMPEG_CPU forces the CPU.
-const GPU = ["-c:v", "h264_nvenc", "-preset", "p6", "-tune", "hq", "-rc", "vbr", "-cq", "20", "-b:v", "0"];
-const CPU = ["-c:v", "libx264", "-preset", "medium", "-crf", "20"];
-const OUTPUT = ["-pix_fmt", "yuv420p", "-r", "30"];
 const GAP = 64;
 const FADE = 0.3;
 // Each column is at least this wide so a phone's caption gets room, and its caption block is this tall (three lines).
@@ -251,22 +247,10 @@ function dimmed(columns, moments, length) {
  * `outDir` and "end" to a title card's `[title, line]`.
  */
 export async function compose(outDir, cards, out, { theme = "dark" } = {}) {
-  const ffmpeg = ffmpegBin();
-  const ffprobe = ffmpeg.replace(/ffmpeg$/, "ffprobe");
-  const run = (args) => execFileSync(ffmpeg, ["-y", "-loglevel", "error", ...args], { stdio: "inherit" });
-  let gpu = !process.env.FFMPEG_CPU;
-  const encode = (args, file) => {
-    if (gpu) {
-      try {
-        return execFileSync(ffmpeg, ["-y", "-loglevel", "quiet", ...args, ...GPU, ...OUTPUT, file]);
-      } catch {
-        gpu = false;
-      }
-    }
-    return run([...args, ...CPU, ...OUTPUT, file]);
-  };
+  const run = (args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args], { stdio: "inherit" });
+  const encode = (args, file) => run([...args, ...AV1, "-r", "30", file]);
   const duration = (file) =>
-    Number(execFileSync(ffprobe, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).toString());
+    Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).toString());
   const parts = path.join(outDir, "parts");
   const scenes = Object.keys(cards)
     .filter((name) => name !== "intro" && name !== "end")

@@ -5,7 +5,7 @@ Script paths are relative to this skill's folder; run them from the project root
 ## Install
 - Node and Google Chrome; no Playwright browser download is needed.
 - `playwright` and `@axe-core/playwright` in the folder that holds the config file or any folder above it; a git-excluded tools folder works.
-- ImageMagick 7 (`magick`), ffmpeg with ffprobe (found on PATH, then `FFMPEG_DIR`, then WinGet; clips encode on `h264_nvenc` and fall back to libx264 when the GPU fails, `FFMPEG_CPU=1` forces the CPU), curl, and Playwright's own encoder for motion clips (`npx playwright install ffmpeg`).
+- ImageMagick 7 (`magick`), ffmpeg with ffprobe and SVT-AV1 on PATH, curl, and Playwright's own encoder for motion clips (`npx playwright install ffmpeg`).
 - `OPENROUTER_API_KEY` for the Muse Wonder judge, and a signed-in Codex CLI (a native binary on PATH) for the gpt judge.
 - bash with `cmp` for `diff.sh` (Git Bash on Windows).
 

@@ -49,7 +49,7 @@ This route has no update notices. Run `npx skills@latest update -g` now and then
 ## Requirements
 
 - `raise-pr`: the GitHub CLI (`gh`) with the [gh-pr-review](https://github.com/agynio/gh-pr-review) extension, and the [Codex CLI](https://github.com/openai/codex) for the second review.
-- `raise-pr` videos: Node, Google Chrome, `playwright-core` 1.64 or newer in bun's cache (`bun add -g playwright-core`) Playwright's ffmpeg (`npx playwright-core install ffmpeg`), and a full ffmpeg with ffprobe on PATH, in `FFMPEG_DIR` or from WinGet (`winget install Gyan.FFmpeg`) for the final encode.
+- `raise-pr` videos: Node, Google Chrome, `playwright-core` 1.64 or newer in bun's cache (`bun add -g playwright-core`), Playwright's ffmpeg (`npx playwright-core install ffmpeg`), ffmpeg with ffprobe and SVT-AV1 on PATH (`winget install Gyan.FFmpeg`), and `oxipng` for stills.
 - `codex-usage`: the Codex CLI.
 - `worktree-ready`: Bun and Git.
 - `ui-pass`: Node, Google Chrome, `playwright` and `@axe-core/playwright` installed in the project, ImageMagick 7, ffmpeg with ffprobe, Playwright's video encoder (`npx playwright install ffmpeg`), an OpenRouter key for the Muse Wonder judge, and the Codex CLI for the gpt judge.

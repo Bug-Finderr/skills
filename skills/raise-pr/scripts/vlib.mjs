@@ -139,36 +139,15 @@ export async function settle(page, extra = 900) {
   await page.waitForTimeout(extra);
 }
 
-// ffmpeg from PATH, then FFMPEG_DIR, then the WinGet build.
-const wingetBins = () => fs.globSync(`${process.env.LOCALAPPDATA}/Microsoft/WinGet/Packages/Gyan.FFmpeg*/ffmpeg-*/bin`);
-export function ffmpegBin() {
-  const bin = ["ffmpeg", ...[process.env.FFMPEG_DIR, ...wingetBins()].filter(Boolean).map((dir) => path.join(dir, "ffmpeg"))].find(
-    (candidate) => spawnSync(candidate, ["-version"], { stdio: "ignore" }).status === 0,
-  );
-  if (!bin) throw new Error("ffmpeg not found: add it to PATH or set FFMPEG_DIR");
-  return bin;
-}
-
-/** Encodes to H.264 MP4 on the GPU (NVENC), or on the CPU when NVENC fails or FFMPEG_CPU is set. Returns "gpu" or "cpu". */
-export function encodeClip(src, dest) {
-  const ffmpeg = ffmpegBin();
-  const run = (codec) =>
-    spawnSync(
-      ffmpeg,
-      ["-hide_banner", "-loglevel", "error", "-y", "-i", src, ...codec, "-pix_fmt", "yuv420p", "-movflags", "+faststart", dest],
-      { encoding: "utf8" },
-    );
-  const gpu = ["-c:v", "h264_nvenc", "-preset", "p6", "-tune", "hq", "-rc", "vbr", "-cq", "28", "-b:v", "0"];
-  if (!process.env.FFMPEG_CPU && run(gpu).status === 0) return "gpu";
-  const cpu = run(["-c:v", "libx264", "-preset", "medium", "-crf", "24"]);
-  if (cpu.status !== 0) throw new Error(`ffmpeg failed: ${cpu.stderr.slice(-400)}`);
-  return "cpu";
-}
+// SVT-AV1 prints a banner to stderr past ffmpeg -loglevel; SVT_LOG=1 keeps it to errors.
+process.env.SVT_LOG ??= "1";
+export const AV1 = ["-c:v", "libsvtav1", "-preset", "6", "-crf", "44", "-pix_fmt", "yuv420p", "-movflags", "+faststart"];
 
 /** Closes the recording and saves it as `<outDir>/<name>.mp4`. */
 export async function finishVideo(page, outDir, name) {
   const video = page.video();
   await page.context().close();
-  encodeClip(await video.path(), path.join(outDir, `${name}.mp4`));
+  const r = spawnSync("ffmpeg", ["-loglevel", "error", "-y", "-i", await video.path(), ...AV1, path.join(outDir, `${name}.mp4`)], { encoding: "utf8" });
+  if (r.status !== 0) throw new Error(`ffmpeg failed: ${r.stderr.slice(-400)}`);
   fs.rmSync(path.join(outDir, name), { recursive: true, force: true });
 }
