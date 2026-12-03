@@ -28,26 +28,29 @@ Project rules and recent merged PRs win where they differ from this.
 For a reader new to the codebase. Title says the effect; open with what breaks without it. Then only what applies: change, how it was tested (before and after table, data source), prod safety, to make it live (steps and who; merging often changes nothing), known limits, visuals. Only facts checked this session, else "configured but untested". No em dashes, filler, Co-Authored-By or "Generated with". Update the body whenever a fix changes a fact. Self-assign.
 
 ## Visuals (user-facing changes only)
-- A changed look gets before and after stills: base against branch, same data, phone and laptop width, labelled and cropped to the change. Take each with `page.screenshot` right after a named step of one flow script run on both, join each pair with `magick +append` and shrink it with `oxipng -o 4 --strip safe`, and never pick frames from videos by time.
+- A changed look gets before and after stills: base against branch, same data, phone and laptop width, labelled and cropped to the change.
+- Take each still with `page.screenshot` right after a named step of one flow script run on both, never a video frame picked by time; join each pair with `magick +append` and shrink it with `oxipng -o 4 --strip safe`.
 - A still that shows where to tap or click marks the spot with `mark(page, locator)` from `scripts/vlib.mjs` and says so in its label; dispose the mark after the shot.
 - Add a video only for a new or changed flow (steps, timing, motion).
 - To attach, put `![](./file)` in the body file; `gh pr edit <n> --body-file body.md --attach file` uploads it and swaps in the link. Repeat `--attach` per file.
 - Later edits start from the live body (`gh pr view <n> --json body -q .body > body.md`) and attach only new files.
 
-Videos: `scripts/vlib.mjs` with Node; start from `scripts/example-flow.mjs`. Each pointer action shows a magenta dot and each click or tap a ripple on their own (pass another CSS colour to `recordedPage` and `mark` when the app uses magenta), and every input action, key presses included, adds 0.8 s; phone flows record at `PHONE` and use `tap()`. `finishVideo` saves `<name>.mp4` in AV1. Local dev, seeded accounts signed in the way the seed file or project docs say, setup outside the recording, one caption per step, 20 to 60 s, under 10 MB, check with `scripts/sheet.mjs`, undo test data, re-record when a step or layout changes but not for a copy edit. A flow that more than one person sees goes as a walkthrough instead.
+Videos: `scripts/vlib.mjs` with Node; start from `scripts/example-flow.mjs`. It marks every pointer action and tap in magenta by itself; pass another CSS colour to `recordedPage` and `mark` when the app uses magenta. Every input action, key presses included, adds 0.8 s; phone flows record at `PHONE` and use `tap()`. Local dev, seeded accounts signed in the way the seed file or project docs say, setup outside the recording, one caption per step, 20 to 60 s, under 10 MB, check with `scripts/sheet.mjs`, AV1 unless `--hevc` is asked for, undo test data, re-record when a step or layout changes but not for a copy edit.
 
 ## Walkthrough videos
 For a flow several people share (staff and participants, a buyer and a vendor), as a PR video or a how-to for admins: `scripts/walkthrough.mjs`, starting from `scripts/example-walkthrough.mjs`.
-- Before recording, list every step in real-world order and every case the code allows: each state, limit, refusal, empty list, undo and error. Take them from the source, not memory; each becomes a scene or a beat in one, and nothing the audience will meet is left out.
-- One scene per step, with a screen per person recording at once (`scene`), so one person's tap visibly lands on the others' screens. Label each screen by role, never by account.
+- Before recording, list every step in real-world order and every case the code allows: each state, limit, refusal, empty list, undo and error. Take them from the source, not memory; each becomes a scene or a beat in one.
+- One scene per step, with a screen per person recording at once (`scene`). Label each screen by role, never by account.
 - Give each scene the storage states the one before returned: a sign-in that rotates its token signs an older state out.
 - Size each screen with `viewport` (`PHONE` by default, `DESKTOP` for a laptop) so the nav and what changes are in view, and scroll to what matters.
-- Pitch captions at the audience, in their words when they sent notes: one plain line per beat (`say`), naming the exact path and button in `<b>` ("<b>Staff → People</b>", "<b>Start shift</b>"), and what it changes on the other screens. Pass a longer `ms` for two lines.
+- Pitch captions at the audience, in their words when they sent notes: one plain line per beat (`say`), and a longer `ms` for two lines.
+- Each caption names the exact path and button in `<b>` ("<b>Staff → People</b>", "<b>Start shift</b>") and what it changes on the other screens.
 - Before every tap, `press` rings the control with an arrow and waits; `ring` points at what changed on another screen.
-- Caption a step before its result shows, and only once its screen has finished loading (wait for the real content, not a skeleton); scroll first, then caption, and never ring a control the caption says isn't used.
+- Caption a step before its result shows, and only once its screen shows real content, not a skeleton.
+- Scroll first, then caption.
+- Never ring a control the caption says isn't used.
 - A QR or camera step scans the real QR through `cameraBrowser`, never a typed fallback, unless the fallback is the case shown.
-- `compose` joins the scenes in the order of `cards`, which titles each card. Dark is the default; the starter's `--light` flag makes the light one.
-- Each scene makes its own test data in the state the one before left, with names no other scene uses, so a changed or new step re-records only its scene and `compose` rejoins it with the kept `<scene>/` folders.
+- Each scene makes its own test data in the state the one before left, with names no other scene uses, so a changed or new step re-records only its scene and `compose` rejoins it with the kept ones.
 - Check each scene's `parts/<scene>.mp4` with `scripts/sheet.mjs` and watch the whole video once before sending it.
 
 ## Comments until clean
@@ -69,6 +72,6 @@ Done when every PR has zero open threads, a passing AI review on the latest head
 When the user says "review", "finish", "ship" or "release" on a PR, after the loop above:
 1. Rules: one clean reviewer per rules file (project, global, and any backend or area rules file the project names), line by line over the diff, docs and PR text.
 2. Cut: one agent per area in parallel drops fluff, comments the code already says and code nothing needs. Aim for a small or negative effective delta, not an extreme one, with behaviour unchanged. On "review", list the cuts in the report instead of applying them.
-3. Size: `bash scripts/delta.sh <base>...HEAD` before and after the cut (it skips lockfiles, generated, snapshot and binary files); report additions, removals and net.
+3. Size: `bash scripts/delta.sh <base>...HEAD` before and after the cut; report additions, removals and net.
 4. Re-review the trimmed commit with a fresh agent and a final Codex pass, both told: "Report only bugs that can happen in production or that a user, or an agent acting as one, can exploit. Over-protective asks are out of scope, and so are points already declined on this PR. The project rules decide whether a PR needs an issue."
 5. Merge (squash) or release only when the user says so ("review" stops at the report), then delete the branch locally and on the remote and remove its worktree and temp files.

@@ -4,7 +4,7 @@ The author's taste across projects, one rule per line; fork the repo to keep you
 
 ## Look
 - Look and UX come first; speed work waits unless the page visibly stutters.
-- Polish aims for cleaner, more uniform screens with better motion, not more motion everywhere.
+- Polish aims for cleaner, more uniform screens.
 - Simple beats decorated: the smallest move that fixes the problem, like moving an element over adding boxes that break on edge cases.
 - Calm but never empty: thin screens read empty, busy ones overdone.
 - Stop a pass when it stops improving.
@@ -14,7 +14,7 @@ The author's taste across projects, one rule per line; fork the repo to keep you
 - Keep the established frame; a new direction has to beat it clearly.
 - Yellow on tags, cards or controls reads as a warning; keep gold and yellow for art.
 - Red is for danger or a miss and is never louder than its words: destructive buttons are a light red fill with red text, refused fields get a 1px red edge, warnings a thick red left bar.
-- A form's Cancel is a secondary button, never red or bare text; red stays for actions that remove or withdraw.
+- A form's Cancel is a secondary button, never red or bare text.
 - Status chips are flat with no outline, one tone per state.
 - A picked tab, chip or segment gets an underline or a light fill, never a heavy dark block.
 - Square badges and dots read clunky, even in a square design.

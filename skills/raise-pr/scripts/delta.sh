@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Lines added, removed and net in a diff, leaving out lockfiles, generated, snapshot and binary files.
-# Usage: delta.sh [git diff args]   (default: origin/HEAD...HEAD)
 set -euo pipefail
 x=':(exclude,glob)**/'
 skip=(

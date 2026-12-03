@@ -6,7 +6,7 @@ Script paths are relative to this skill's folder; run them from the project root
 - Node and Google Chrome; no Playwright browser download is needed.
 - `playwright` and `@axe-core/playwright` in the folder that holds the config file or any folder above it; a git-excluded tools folder works.
 - ImageMagick 7 (`magick`), ffmpeg with ffprobe and SVT-AV1 on PATH, curl, and Playwright's own encoder for motion clips (`npx playwright install ffmpeg`).
-- `OPENROUTER_API_KEY` for the Muse Wonder judge, and a signed-in Codex CLI (a native binary on PATH) for the gpt judge.
+- `OPENROUTER_API_KEY` for the Muse Wonder judge, and a signed-in Codex CLI (a native binary on PATH) for the Codex judge.
 - bash with `cmp` for `diff.sh` (Git Bash on Windows).
 
 ## Config
@@ -29,7 +29,7 @@ export default {
 ## Scripts
 - `scripts/ui-check.mjs [id-prefix...] [--out after] [--widths 390,1440] [--all-widths] [--reduce] [--scale 2] [--base url] [--no-shots] [--env name] [--resume] [--exact] [--keep-png]`: shots and gates per screen; `<shots>/<out>/report.json` is saved after every shot, and a failed shot leaves `<id>@<w>.fail.png`. `--resume` skips every shot that loaded, gate failures included, so retake a fixed screen by its id.
 - `scripts/diff.sh <before-set-dir> <after-set-dir>`: changed pixels per shot, as a TSV in the after set.
-- `scripts/pairs.mjs <before> <after> [id-prefix...]`: one before-over-after picture per screen for the tracker and the user, never critics, in `<shots>/pairs/` or `<shots>/$PAIRS/`. It rebuilds only pictures older than their shots.
+- `scripts/pairs.mjs <before> <after> [id-prefix...]`: one before-over-after picture per screen in `<shots>/pairs/` or `<shots>/$PAIRS/`, for the user and the tracker, never critics; one per screen keeps the tracker under an artifact's file limits. It rebuilds only pictures older than their shots.
 - `scripts/judge/judge.mjs <before> <after> [id-prefix...] --out <dir> [--judges muse,codex] [--prompt file] [--noise 1500]`: two images or two shot sets.
   - Sets are cut into viewport pieces and only the 6 phone and 4 wider pieces that changed most are judged; `tiles.json` lists the rest as `dropped`. Content pushed down shifts every piece below it, so crop such screens to the changed element.
   - A judge that never calls the control the same, or skips a pair or answers it with anything but one X, Y or same, makes the run unaccepted: rerun it once, then drop it for that round and say so.
@@ -46,7 +46,7 @@ export default {
 - Comment threads on the page are a second channel: reply, act, then resolve.
 - A checks-only page is the tracker: every screen before and after.
 
-## Drawn directions
+## Drawing
 - Codex draws (`codex-usage` skill, high effort) from a rules file: no code, HTML, CSS or SVG, and every image opened and checked before it counts.
 - Attach at most four small references (JPEG under about 250 KB): the site, real content samples, the finish bar and an approved layout; 8-24 MB references stalled uploads until nothing finished.
 - Draw each direction's hero frame first and attach it to that direction's other frames, or the hero object changes between images.
@@ -55,12 +55,12 @@ export default {
 - A full-bleed scene on phones turns into a boxed window on laptop unless the brief asks for one continuous background there.
 - Several directions per drawing agent and each image copied into place as soon as it exists keep a round inside agent caps and resumable.
 - Cut agents look at the images before reading a direction's brief.
+- Art in a project's style: Codex image generation with the project's reference sheets on a flat magenta background, then key the magenta out and ship WebP at the displayed sizes.
 
-## Hooks and devices
+## Hooks, devices and copy drafts
 - Lint hook in `.claude/settings.local.json`: `PostToolUse` on `Edit|Write|MultiEdit` runs a project script that reads `tool_input.file_path` from stdin, checks only lines added against main, and exits 2 with the report on stderr. Test it by planting a violation.
 - Real Android phone: `adb reverse tcp:<port> tcp:<port>` for the dev server and backend, `adb forward tcp:9222 localabstract:chrome_devtools_remote`, then `chromium.connectOverCDP("http://127.0.0.1:9222")` or the chrome-android MCP. Chrome must be in front for screenshots; USB with Stay awake is faster than wireless.
 - Copy drafts: `opencode run --archived -m openrouter/meta/muse-wonder "<brief>" </dev/null`. For related asks, prime one session with the product brief and fork it per ask with `-s <id> --fork`; blind critics always get a fresh session.
-- Art in a project's style: Codex image generation with the project's reference sheets on a flat magenta background, then key the magenta out and ship WebP at the displayed sizes.
 
 ## Checks critics miss
 - Read crops for: theme colours only, one accent per screen; one heading style per role; panels matching their siblings' padding and edges; even spacing between blocks; the main action visible at 390px without scrolling; no awkward wraps; shared empty, loading and error parts; nothing added or removed unless the brief lists it.
@@ -95,7 +95,6 @@ export default {
 - Headless Playwright without `channel: "chrome"` renders WebGL in software, so its frame rates are wrong.
 - Playwright's screencast caps any recording at about 22 unique frames a second.
 - Android pans the page under the keyboard unless the viewport meta sets `interactive-widget=resizes-content`; headless runs can't press Back.
-- The tracker uses one picture per screen to stay under an artifact's file limits.
 - Base UI focus guards raise axe `aria-hidden-focus`; treat it as a known false positive.
 - Mail designs are judged as Gmail shows them: no web fonts, images blocked, and the Gmail app's dark mode leaves a mail's colours alone, so forced-dark browser shots show problems readers don't have.
 

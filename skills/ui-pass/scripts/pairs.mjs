@@ -1,4 +1,3 @@
-// Before/after picture per screen for the tracker and the user, never critics: before row on top, after row below.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";

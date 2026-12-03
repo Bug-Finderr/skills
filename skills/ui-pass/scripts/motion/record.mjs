@@ -25,7 +25,6 @@ const positional = args.filter((a, i) => !a.startsWith("--") && !valued.has(args
 const [set, ...prefixes] = positional;
 const withData = args.includes("--data");
 const widthsWanted = flag("widths", "390,1440").split(",").map(Number);
-// One job keeps frame timing exact on a busy machine.
 const JOBS = Number(flag("jobs", "3"));
 const SCRATCH = join(tmpdir(), "ui-pass-motion", `${set}-${process.pid}`);
 

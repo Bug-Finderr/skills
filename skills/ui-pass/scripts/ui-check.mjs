@@ -28,7 +28,7 @@ const widths = has("all-widths") ? [360, 390, 768, 1440] : flag("widths", "390,1
 const scale = Number(flag("scale", "1"));
 const shots = !has("no-shots");
 
-const env = flag("env", undefined);
+const env = flag("env");
 const screens = JSON.parse(readFileSync(resolve(config.screens), "utf8"))
   .filter((s) => !s.skip && s.env === env && (prefixes.length === 0 || prefixes.some((p) => (has("exact") ? s.id === p : s.id.startsWith(p)))))
   .sort((a, b) => Number(Boolean(a.mutates)) - Number(Boolean(b.mutates)));

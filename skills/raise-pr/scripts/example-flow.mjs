@@ -1,4 +1,4 @@
-// Starter for one flow video; copy it next to your outputs. Run with Node, not Bun.
+// Starter for one flow video; copy it next to your outputs. Run with Node, not Bun; `--hevc` encodes HEVC instead of AV1.
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -22,7 +22,7 @@ try {
   // Sign in and open the screen.
   await say(page, "What the viewer is looking at, in plain words.", 3000);
 } finally {
-  await finishVideo(page, OUT, NAME);
+  await finishVideo(page, OUT, NAME, { codec: process.argv.includes("--hevc") ? "hevc" : "av1" });
   await browser.close();
   console.log(consoleErrors.length ? consoleErrors.join("\n") : "no console errors");
 }

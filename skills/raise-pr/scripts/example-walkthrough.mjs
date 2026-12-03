@@ -1,5 +1,5 @@
 // Starter for a walkthrough video: one flow that several people share, a scene per step. Copy it next to your
-// outputs and run with Node, not Bun: `node walkthrough.mjs` for the dark video, `--light` for the light one.
+// outputs and run with Node, not Bun: `node walkthrough.mjs` for the dark AV1 video, `--light` for the light one, `--hevc` for HEVC.
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -10,6 +10,7 @@ const { compose, press, ring, say, scene, unring } = await import(pathToFileURL(
 
 const OUT = path.dirname(fileURLToPath(import.meta.url));
 const theme = process.argv.includes("--light") ? "light" : "dark";
+const codec = process.argv.includes("--hevc") ? "hevc" : "av1";
 const browser = await launch();
 
 // Sign each person in once, outside the recording, the way the project's seed or docs say.
@@ -23,7 +24,6 @@ async function signedIn(email) {
 const staff = await signedIn("staff@example.test");
 const buyer = await signedIn("buyer@example.test");
 
-// Each person gets a screen sized by `viewport` (a phone by default). Pass the states a scene returns to the next one.
 await scene(
   browser,
   OUT,
@@ -54,7 +54,7 @@ const seconds = await compose(
     end: ["That's all", "Questions? Ask the tech team"],
   },
   path.join(OUT, `walkthrough-${theme}.mp4`),
-  { theme },
+  { theme, codec },
 );
 await browser.close();
 console.log(`walkthrough-${theme}.mp4, ${seconds}s`);

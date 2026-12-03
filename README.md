@@ -34,7 +34,7 @@ Skills then show up as `/bf:<skill>`, and Claude also picks them on its own when
   }
   ```
 
-After that, Claude Code checks in the background within about ten minutes of your first message in a session. When something changed you'll see `Plugin updated: bf · Run /reload-plugins to apply`. Every commit to `main` counts as a new version.
+After that, Claude Code checks in the background, and when something changed you'll see `Plugin updated: bf · Run /reload-plugins to apply`. Every commit to `main` counts as a new version.
 
 To update by hand instead: `claude plugin update bf@bug-finderr`.
 
@@ -52,7 +52,7 @@ This route has no update notices. Run `npx skills@latest update -g` now and then
 - `raise-pr` videos: Node, Google Chrome, `playwright-core` 1.64 or newer in bun's cache (`bun add -g playwright-core`), Playwright's ffmpeg (`npx playwright-core install ffmpeg`), ffmpeg with ffprobe and SVT-AV1 on PATH (`winget install Gyan.FFmpeg`), and `oxipng` for stills.
 - `codex-usage`: the Codex CLI.
 - `worktree-ready`: Bun and Git.
-- `ui-pass`: Node, Google Chrome, `playwright` and `@axe-core/playwright` installed in the project, ImageMagick 7, ffmpeg with ffprobe, Playwright's video encoder (`npx playwright install ffmpeg`), an OpenRouter key for the Muse Wonder judge, and the Codex CLI for the gpt judge.
+- `ui-pass`: Node, Google Chrome, `playwright` and `@axe-core/playwright` installed in the project, ImageMagick 7, ffmpeg with ffprobe, Playwright's video encoder (`npx playwright install ffmpeg`), an OpenRouter key and the Codex CLI for the two judges.
 - `ui-pass` guides: do your own UI and UX research first (layout, states, copy, motion) and save each guide as a folder with an `AGENTS.md` in `skills/ui-pass/guides/`, which git ignores. With the plugin install, updates replace that folder, so keep guides elsewhere and name them in your project's UI rules. `taste.md` is my taste; fork the repo to keep yours.
 
 ## License

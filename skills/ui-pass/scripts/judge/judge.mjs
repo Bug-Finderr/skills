@@ -1,4 +1,4 @@
-// Needs magick, curl, OPENROUTER_API_KEY and a signed-in codex CLI; nothing telling which side is new may sit in --out while judges run.
+// Nothing telling which side is new may sit in --out while judges run.
 import { execFileSync, spawn } from "node:child_process";
 import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

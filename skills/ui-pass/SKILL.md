@@ -7,17 +7,19 @@ description: You MUST use this before building or reviewing any web UI, UX, moti
 
 Project rules and the user's own words win. Script usage, config and traps are in `reference.md`.
 
+- Before proposing, building or reviewing, read `taste.md`, the project's taste file and the matching sections of each `guides/*/AGENTS.md` when present.
+- Before calling a change done, `ui-check.mjs` passes on every changed screen and you read its 44px warnings, console errors and 2x crops for spacing, alignment and wrapping between blocks.
+
 ## One screen or component
-- Read `taste.md`, the project's taste file and the matching sections of each guide's `AGENTS.md` in `guides/` when present before building or reviewing.
 - A new screen, overlay or state joins the project's screen list; a change that removes or renames a feature updates its entries in the same pass.
-- Before calling it done, `ui-check.mjs` passes on every changed screen at phone and laptop width and you read 2x crops of each for spacing, alignment and wrapping between each pair of blocks; for a second opinion, brief a fresh agent with `review.md`. Then stop: it is not a pass.
+- For a second opinion, brief a fresh agent with `review.md`. Then stop: it is not a pass.
 
 ## Setup: nothing changes yet
 - Research every rule and skill that touches UI (file and line), the live UI and real-visitor vitals, and outside methods with evidence they beat a plain prompt.
 - Publish one designed page: polish or redesign, decisions with your recommendation each, the user's three gates (pick a direction, approve the pilot, final review), scoring, keep/edit/cut per rule, and skills on, name-only or off. Then stop.
 - Apply what the user approves: UI rules in one path-scoped rules file (extend the project's own); skills that contradict the look off, style skills name-only.
+- The rules file points to design guides, never summarises them: each `guides/*/AGENTS.md` here and any the project names.
 - Settings, skill switches and hooks may need a reload or new session to apply: say so and stop until then.
-- Point to design guides, never summarise them: the `AGENTS.md` of each guide in this skill's `guides/` when present, and any the project names.
 - Finish and report the phase in hand; a later step the user mentions is not a go-ahead.
 
 ## Tooling, before any change
@@ -43,8 +45,7 @@ Project rules and the user's own words win. Script usage, config and traps are i
 - Rounds before the final pick end with the picks page and the one decision needed, with no gates, judging, reviews or test runs; those run once, on the picked build.
 
 ## Judging
-- `ui-check.mjs` passes on every changed screen; read its 44px warnings, console errors and 2x crops yourself.
-- Built changes are judged blind (`scripts/judge`) on main reshot beside the branch with the same data: unlabelled crops in both orders plus an identical control, and no brief, notes or taste file. Muse Wonder first at xhigh (never max), then Codex; Opus flags but never votes.
+- Built changes are judged blind (`scripts/judge`) on main reshot beside the branch with the same data: unlabelled crops in both orders plus an identical control, and no brief, notes or taste file. Opus flags but never votes.
 - A change passes when it wins both orders; revert only what lost. No 1-10 scores, and critics never score restraint up.
 - Critics check motion clips only for overlap, clipping and lag; motion taste is the user's.
 - At most two critic rounds per screen: keep the best, and rewrite the prompt after two failed fixes.
@@ -52,7 +53,6 @@ Project rules and the user's own words win. Script usage, config and traps are i
 - Before and after on the user's pages compare against the previous round, cropped to the change.
 
 ## Taste
-- Read `taste.md` and the project's taste file before proposing, building or reviewing.
 - During a pass `taste.md` stays read-only; a pick goes into the project's taste file only when it holds for other screens.
 - At the end of a pass, list the project lessons that would hold anywhere, ask which to promote, and add the approved ones to the user's own copy of `taste.md`.
 - One-screen decisions live in code and checks.
@@ -60,8 +60,7 @@ Project rules and the user's own words win. Script usage, config and traps are i
 ## Running long
 - Items on different files code in parallel in throwaway worktrees with no dev server; one capture agent shoots them all; merge each lane when it ends and branch the next from the fresh pass branch.
 - Each agent writes to its own output set; long jobs run in the background with a notification, never a polling loop.
-- Never idle on an outside wait while independent work exists.
-- Independent parts fan out, inside an agent's job too, each starting as soon as its own input lands.
+- Independent parts fan out, inside an agent's job too, each starting as soon as its own input lands; never idle on an outside wait.
 - Verification is one build and server, then each check (journeys per width, gates, colour, probes, clips) in its own process and browser at once; frame-rate runs last and alone.
 - An agent likely to run past 20 minutes is split by file area up front.
 - Slow checks (slowed-CPU frame rate, full journeys) and the full set run once, on the final build; a fix reruns only the checks and takes that cover it (`record.mjs --skip-done`, one moment prefix).

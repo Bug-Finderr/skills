@@ -4,9 +4,8 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-import { AV1, isPhone, launch, PHONE } from "./vlib.mjs";
+import { encoder, isPhone, launch, PHONE } from "./vlib.mjs";
 
-/** Colours for the frame, cards and captions. */
 const THEMES = {
   dark: {
     bg: "radial-gradient(120% 90% at 50% 40%,#16161a 0%,#0b0b0d 60%,#070708 100%)",
@@ -122,10 +121,8 @@ export async function press(page, locator, wait = 1400) {
 }
 
 /**
- * Records one scene into `<outDir>/<name>/`: a context per person, all recording at once, each signed in from its
- * `storageState` and as big as its `viewport` (a phone by default). `run` gets `{ [key]: page }`; a failure saves a
- * screenshot of every screen. Writes the `scene.json` that `compose` reads and returns each person's storage state as
- * the scene left it, for the next scene.
+ * Records one scene into `<outDir>/<name>/`, a screen per person recording at once. `run` gets `{ [key]: page }`; a
+ * failure saves a screenshot of every screen. Returns each person's storage state as the scene left it.
  */
 export async function scene(browser, outDir, name, people, run) {
   const dir = path.join(outDir, name);
@@ -246,9 +243,9 @@ function dimmed(columns, moments, length) {
  * Joins the scenes into one 1080p video at `out`, in the order of `cards`, which maps "intro", each scene folder in
  * `outDir` and "end" to a title card's `[title, line]`.
  */
-export async function compose(outDir, cards, out, { theme = "dark" } = {}) {
+export async function compose(outDir, cards, out, { theme = "dark", codec } = {}) {
   const run = (args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args], { stdio: "inherit" });
-  const encode = (args, file) => run([...args, ...AV1, "-r", "30", file]);
+  const encode = (args, file) => run([...args, ...encoder(codec), "-r", "30", file]);
   const duration = (file) =>
     Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).toString());
   const parts = path.join(outDir, "parts");

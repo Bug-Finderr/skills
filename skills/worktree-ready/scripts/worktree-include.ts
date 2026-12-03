@@ -1,5 +1,3 @@
-// Run inside a linked worktree: copies the git-ignored local files it needs from the main checkout.
-// Never overwrites, so running it twice is safe.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
@@ -22,12 +20,14 @@ if (here === main) {
 // A worktree inside the main checkout already loads its CLAUDE.local.md from the parent folder.
 const fromMain = relative(main, here);
 const nested = !fromMain.startsWith("..") && !isAbsolute(fromMain);
-const wanted = new Set([...(nested ? [] : ["CLAUDE.local.md"]), ".claude/settings.local.json", ".claude/rules"]);
+// Only ignored paths: a tracked file is already in the worktree's branch, or deliberately absent from it.
+const ignored = (paths: string) => git(main, ["check-ignore", "-z", "--stdin"], paths).split("\0").filter(Boolean);
+const local = [...(nested ? [] : ["CLAUDE.local.md"]), ".claude/settings.local.json", ".claude/rules"];
+const wanted = new Set(ignored(`${local.join("\0")}\0`));
 const includeFile = join(main, ".worktreeinclude");
 if (existsSync(includeFile)) {
   const matches = git(main, ["ls-files", "-z", "--others", "--ignored", "--directory", `--exclude-from=${includeFile}`]);
-  const ignored = git(main, ["check-ignore", "-z", "--stdin"], matches);
-  for (const path of ignored.split("\0")) if (path) wanted.add(path.replace(/\/$/, ""));
+  for (const path of ignored(matches)) wanted.add(path.replace(/\/$/, ""));
 }
 
 const copied: string[] = [];

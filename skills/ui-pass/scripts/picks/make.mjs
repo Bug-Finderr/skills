@@ -1,4 +1,3 @@
-// Builds a picks page from picks.json: stills to WebP in img/, clips to clips/, then index.html and files.json beside them.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
@@ -29,7 +28,7 @@ function still(from, phone) {
   return path;
 }
 
-// Chrome will not play full-range (pc) video, so those clips are re-encoded to tv range.
+// Chrome will not play full-range (pc) video.
 function clip(from) {
   const range = execFileSync(ffprobe, ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_range", "-of", "csv=p=0", from], { encoding: "utf8" }).trim();
   const path = target(from, "clips", range === "pc" ? ".mp4" : extname(from));
@@ -38,7 +37,7 @@ function clip(from) {
   return path;
 }
 
-// Each source is published once: a version holds at most 511 files.
+// Each source is published once, to stay under a version's file cap.
 function convert(m) {
   const from = resolve(dirname(spec), m.src);
   const phone = m.phone ?? /phone|390/i.test(`${m.cap} ${m.src}`);
@@ -59,7 +58,7 @@ const page = {
   checks: (picks.checks ?? []).map((q) => ({ ...q, lead: (q.lead ?? []).map(convert), pairs: (q.pairs ?? []).map(convert) })),
 };
 
-// Publish caps, page included: 255 files and 64 MB per call, 511 files and 256 MB per version; 15 MB per file.
+// Artifact publish caps per file, per call and per version, page included.
 const list = Object.entries(files).map(([path, from]) => ({ path, from, size: statSync(from).size }));
 const total = list.reduce((n, f) => n + f.size, 0);
 const big = list.find((f) => f.size > 15e6);

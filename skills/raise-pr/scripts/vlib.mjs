@@ -70,7 +70,6 @@ function ripple(look) {
 
 export const consoleErrors = [];
 
-/** Chrome, with extra command-line switches in `args`. */
 export function launch(args = []) {
   return chromium.launch({ channel: "chrome", args });
 }
@@ -141,13 +140,18 @@ export async function settle(page, extra = 900) {
 
 // SVT-AV1 prints a banner to stderr past ffmpeg -loglevel; SVT_LOG=1 keeps it to errors.
 process.env.SVT_LOG ??= "1";
-export const AV1 = ["-c:v", "libsvtav1", "-preset", "6", "-crf", "44", "-pix_fmt", "yuv420p", "-movflags", "+faststart"];
+const CODECS = {
+  av1: ["-c:v", "libsvtav1", "-preset", "6", "-crf", "44"],
+  hevc: ["-c:v", "libx265", "-preset", "medium", "-crf", "26", "-tag:v", "hvc1", "-x265-params", "log-level=error"],
+};
+export const encoder = (codec = "av1") => [...CODECS[codec], "-pix_fmt", "yuv420p", "-movflags", "+faststart"];
 
-/** Closes the recording and saves it as `<outDir>/<name>.mp4`. */
-export async function finishVideo(page, outDir, name) {
+/** Closes the recording and saves it as `<outDir>/<name>.mp4`; `codec` is "av1" (default) or "hevc". */
+export async function finishVideo(page, outDir, name, { codec } = {}) {
   const video = page.video();
   await page.context().close();
-  const r = spawnSync("ffmpeg", ["-loglevel", "error", "-y", "-i", await video.path(), ...AV1, path.join(outDir, `${name}.mp4`)], { encoding: "utf8" });
+  const args = ["-loglevel", "error", "-y", "-i", await video.path(), ...encoder(codec), path.join(outDir, `${name}.mp4`)];
+  const r = spawnSync("ffmpeg", args, { encoding: "utf8" });
   if (r.status !== 0) throw new Error(`ffmpeg failed: ${r.stderr.slice(-400)}`);
   fs.rmSync(path.join(outDir, name), { recursive: true, force: true });
 }
