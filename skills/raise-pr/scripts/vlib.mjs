@@ -143,10 +143,21 @@ process.env.SVT_LOG ??= "1";
 const CODECS = {
   av1: ["-c:v", "libsvtav1", "-preset", "6", "-crf", "44"],
   hevc: ["-c:v", "libx265", "-preset", "medium", "-crf", "26", "-tag:v", "hvc1", "-x265-params", "log-level=error"],
+  h264: ["-c:v", "libx264", "-preset", "medium", "-crf", "24"],
 };
-export const encoder = (codec = "av1") => [...CODECS[codec], "-pix_fmt", "yuv420p", "-movflags", "+faststart"];
 
-/** Closes the recording and saves it as `<outDir>/<name>.mp4`; `codec` is "av1" (default) or "hevc". */
+/** The value after `--codec` on the command line, or "av1". */
+export function codecArg() {
+  const i = process.argv.indexOf("--codec");
+  return i < 0 ? "av1" : process.argv[i + 1];
+}
+
+export function encoder(codec = "av1") {
+  if (!CODECS[codec]) throw new Error(`--codec takes ${Object.keys(CODECS).join(", ")}, not ${codec}`);
+  return [...CODECS[codec], "-pix_fmt", "yuv420p", "-movflags", "+faststart"];
+}
+
+/** Closes the recording and saves it as `<outDir>/<name>.mp4`, in `codec` (see CODECS; AV1 by default). */
 export async function finishVideo(page, outDir, name, { codec } = {}) {
   const video = page.video();
   await page.context().close();

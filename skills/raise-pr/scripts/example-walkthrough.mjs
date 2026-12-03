@@ -1,16 +1,16 @@
 // Starter for a walkthrough video: one flow that several people share, a scene per step. Copy it next to your
-// outputs and run with Node, not Bun: `node walkthrough.mjs` for the dark AV1 video, `--light` for the light one, `--hevc` for HEVC.
+// outputs and run with Node, not Bun: `node walkthrough.mjs` for the dark AV1 video, `--light` for the light one, `--codec <name>` for another format in vlib's CODECS.
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Absolute path of this skill's scripts folder.
 const SCRIPTS = "<skill-dir>/scripts";
-const { BASE, DESKTOP, launch, plainPage } = await import(pathToFileURL(`${SCRIPTS}/vlib.mjs`).href);
+const { BASE, codecArg, DESKTOP, launch, plainPage } = await import(pathToFileURL(`${SCRIPTS}/vlib.mjs`).href);
 const { compose, press, ring, say, scene, unring } = await import(pathToFileURL(`${SCRIPTS}/walkthrough.mjs`).href);
 
 const OUT = path.dirname(fileURLToPath(import.meta.url));
 const theme = process.argv.includes("--light") ? "light" : "dark";
-const codec = process.argv.includes("--hevc") ? "hevc" : "av1";
+const codec = codecArg();
 const browser = await launch();
 
 // Sign each person in once, outside the recording, the way the project's seed or docs say.
