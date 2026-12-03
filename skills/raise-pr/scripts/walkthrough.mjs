@@ -203,7 +203,11 @@ function layout(columns) {
   // A screen narrower than its caption takes the caption's width, so only the wider screens share the rest of the row.
   // Shrinking can make another screen narrow, so this repeats until the narrow ones stay the same.
   let k = tall;
+  const tried = new Set();
   for (let narrow = -1; narrow !== columns.filter((c) => c.width * k < CAPTION.width).length; ) {
+    // Four laptop screens flip between all wide and all narrow forever: no scale fits them in one row.
+    if (tried.has(k)) throw new Error("These screens don't fit side by side: split the scene or show fewer laptop screens.");
+    tried.add(k);
     const wide = columns.filter((c) => c.width * k >= CAPTION.width);
     narrow = columns.length - wide.length;
     const room = 1920 - 120 - (columns.length - 1) * GAP - narrow * CAPTION.width;
