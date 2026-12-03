@@ -8,7 +8,7 @@ description: You MUST use this before building or reviewing any web UI, UX, moti
 Project rules and the user's own words win. Script usage, config and traps are in `reference.md`.
 
 ## One screen or component
-- Read `taste.md`, the project's taste file and the matching sections of each guide's `AGENTS.md` in `guides/` when present (layout, states and copy in `uxpeak-design-guide`, timing, easing and motion patterns in `motion-ui-design-guide`) before building or reviewing.
+- Read `taste.md`, the project's taste file and the matching sections of each guide's `AGENTS.md` in `guides/` when present before building or reviewing.
 - A new screen, overlay or state joins the project's screen list; a change that removes or renames a feature updates its entries in the same pass.
 - Before calling it done, `ui-check.mjs` passes on every changed screen at phone and laptop width and you read 2x crops of each for spacing, alignment and wrapping between each pair of blocks; for a second opinion, brief a fresh agent with `review.md`. Then stop: it is not a pass.
 
@@ -44,7 +44,7 @@ Project rules and the user's own words win. Script usage, config and traps are i
 
 ## Judging
 - `ui-check.mjs` passes on every changed screen; read its 44px warnings, console errors and 2x crops yourself.
-- Built changes are judged blind (`scripts/judge`) on main reshot beside the branch with the same data: unlabelled crops in both orders plus an identical control, and no brief, notes or taste file. Muse Wonder first at xhigh (never max), then gpt-6.1-sol; Opus flags but never votes.
+- Built changes are judged blind (`scripts/judge`) on main reshot beside the branch with the same data: unlabelled crops in both orders plus an identical control, and no brief, notes or taste file. Muse Wonder first at xhigh (never max), then Codex; Opus flags but never votes.
 - A change passes when it wins both orders; revert only what lost. No 1-10 scores, and critics never score restraint up.
 - Critics check motion clips only for overlap, clipping and lag; motion taste is the user's.
 - At most two critic rounds per screen: keep the best, and rewrite the prompt after two failed fixes.

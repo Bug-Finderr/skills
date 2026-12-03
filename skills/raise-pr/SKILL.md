@@ -17,7 +17,7 @@ Project rules and recent merged PRs win where they differ from this.
 - Agent-written tests stay local; their results go in the description.
 
 ## Review
-- Own checks green, then a clean Opus agent and gpt-6.1-sol (codex) in parallel on the full diff and the PR text.
+- Own checks green, then a clean Opus agent and Codex in parallel on the full diff and the PR text.
 - Lenses: what can break in production, code nothing needs, and project and user rules.
 - For UI changes the reviewers also get the before and after stills.
 - Refute each finding against the code before applying; keep anything uncertain on security.

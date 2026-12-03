@@ -33,7 +33,7 @@ export default {
 - `scripts/judge/judge.mjs <before> <after> [id-prefix...] --out <dir> [--judges muse,codex] [--prompt file] [--noise 1500]`: two images or two shot sets.
   - Sets are cut into viewport pieces and only the 6 phone and 4 wider pieces that changed most are judged; `tiles.json` lists the rest as `dropped`. Content pushed down shifts every piece below it, so crop such screens to the changed element.
   - A judge that never calls the control the same, or skips a pair or answers it with anything but one X, Y or same, makes the run unaccepted: rerun it once, then drop it for that round and say so.
-  - `--judges muse` first, then `codex` only on what Muse accepted; Muse costs about $0.12 to $0.14 per judged piece with its control.
+  - `--judges muse` first, then `codex` only on what Muse accepted.
 - `scripts/picks/make.mjs <picks.json> [outDir]`: builds the page and its `files.json` map; build inside the project or the session scratchpad.
 - `scripts/motion/record.mjs <set> [moment-prefix...] [--moments ui-pass.moments.mjs] [--dir shots] [--widths 390,1440] [--data] [--skip-done] [--list] [--jobs 3]`: each moment gives an MP4 clip, a strip every 100 ms and a reduced-motion end still. Widths 390 and 1440 only. `--jobs 1` when frame timing must be exact on a busy machine. `--skip-done` reruns only the takes `report.json` marks failed.
 - `scripts/motion/compare.mjs [a=before] [b=after]`: stacks a's strip over b's per moment.

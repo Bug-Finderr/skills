@@ -125,7 +125,7 @@ async function codex(files, answer) {
   });
   const log = openSync(`${answer}.err`, "w");
   const listed = `${prompt}\nThe attached images, in order: ${files.map((f) => f.label).join("; ")}.`;
-  await run("codex", ["exec", "--skip-git-repo-check", "-C", blank, "-s", "read-only", "-m", "gpt-6.1-sol", "-c", "model_reasoning_effort=high",
+  await run("codex", ["exec", "--ephemeral", "--skip-git-repo-check", "-C", blank, "-s", "read-only", "-c", "model_reasoning_effort=high",
     "-o", answer, listed, ...copies.flatMap((c) => ["-i", c])], ["ignore", log, log]);
   closeSync(log);
   rmSync(blank, { recursive: true });

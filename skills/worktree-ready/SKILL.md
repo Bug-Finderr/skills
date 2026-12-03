@@ -1,11 +1,11 @@
 ---
 name: worktree-ready
-description: Use right after a git worktree is created, by Claude Code, T3 Code or by hand, or when a worktree is missing env files, local rules, dependencies or generated types, even if the user only says "set up the worktree" or "new worktree".
+description: Use right after a git worktree is created, by an agent, an app or by hand, or when a worktree is missing env files, local rules, dependencies or generated types, even if the user only says "set up the worktree" or "new worktree".
 ---
 
 # Get a worktree ready
 
-A new worktree has the tracked files and nothing else: no env files, local agent rules, dependencies or generated code. Claude Code's own worktrees sit inside the repo, so parent-folder rules still load and `.worktreeinclude` copies ignored files; worktrees made elsewhere, such as T3 Code's under `~/.t3/worktrees`, get neither. A small model can run these steps.
+A new worktree has the tracked files and nothing else: no env files, local agent rules, dependencies or generated code. Claude Code's own worktrees sit inside the repo, so parent-folder rules still load and `.worktreeinclude` copies ignored files; worktrees made elsewhere, by other apps or by hand, get neither. A small model can run these steps.
 
 ## Steps
 
@@ -27,6 +27,6 @@ Report in a few lines: files copied, install, codegen and anything skipped, port
 
 Remove a worktree with `git worktree remove <path>` from the main checkout; the copied ignored files do not block it. If Windows says the folder is in use, do not retry: name the likely holder, usually an editor window, terminal or dev server open in that folder, and let the user close it.
 
-## T3 Code
+## Without an agent
 
-Register `bun <absolute path to>/worktree-include.ts` as a T3 Code project script with `runOnWorktreeCreate` on, so every T3 worktree gets step 1 without an agent.
+An app that runs a setup script when it creates a worktree can run `bun <absolute path to>/worktree-include.ts`, so step 1 happens with no agent.

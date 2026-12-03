@@ -4,10 +4,10 @@ My agent skills, straight from `~/.claude/skills`. Opinionated: they encode how 
 
 | Skill | What it does |
 |---|---|
-| [`raise-pr`](skills/raise-pr/SKILL.md) | Takes a PR from proof to merge: regression tests that compare old and new, parallel AI reviews, a plain-language description, optional captioned flow videos, a loop over review comments until none are open, and a finish pass that checks every rules file line by line, trims the diff, re-reviews the trim and merges or releases when asked. |
-| [`ui-pass`](skills/ui-pass/SKILL.md) | Guides all UI work. For one screen or component, it reads my taste and the known traps, runs the checks at phone and laptop width, and can hand a critic brief to a second agent. For a full polish or redesign pass, it keeps the user in the loop only where it counts: research and a setup page before any change, picks pages for every decision, blind critics, gates on every screen, and a final cut checked pixel by pixel. Ships scripts for screen shots, blind judging, picks pages and motion recording. |
-| [`codex-usage`](skills/codex-usage/SKILL.md) | Drives the OpenAI Codex CLI (`codex exec`) from Claude for second opinions, code reviews, image reading and document work, and covers the traps: the stdin hang, image flags that swallow the prompt, flags that are silently ignored, and runs that look finished before they are. |
-| [`worktree-ready`](skills/worktree-ready/SKILL.md) | Gets a fresh git worktree ready to work in: copies the ignored local files it lacks (env files, local agent rules) from the main checkout without overwriting, installs dependencies from the lockfile, regenerates types, picks a free dev port and runs the typecheck. Its copy script can be registered as a T3 Code setup script for worktrees made outside the repo. |
+| [`raise-pr`](skills/raise-pr/SKILL.md) | Takes a finished change from proof to merge: tests, independent AI reviews, plain-language PR text, optional demo videos, and review comments worked until none are open. |
+| [`ui-pass`](skills/ui-pass/SKILL.md) | Guides any UI work, from one screen to a full polish pass with the user in the loop: my taste, the known traps, and checks at phone and laptop width. |
+| [`codex-usage`](skills/codex-usage/SKILL.md) | Drives the OpenAI Codex CLI from another agent for second opinions, reviews, image and document work, and covers its traps. |
+| [`worktree-ready`](skills/worktree-ready/SKILL.md) | Gets a fresh git worktree ready to work in: ignored local files, dependencies, generated types, a free dev port and a typecheck. |
 
 ## Install
 
@@ -20,7 +20,7 @@ Pick one route. Using both gives you every skill twice.
 /plugin install bf@bug-finderr
 ```
 
-Skills then show up as `/bf:raise-pr`, `/bf:codex-usage`, `/bf:ui-pass` and `/bf:worktree-ready`, and Claude also picks them on its own when a task matches.
+Skills then show up as `/bf:<skill>`, and Claude also picks them on its own when a task matches.
 
 **Get updates automatically.** Claude Code turns auto-update off for marketplaces outside Anthropic's own, so switch it on once:
 
