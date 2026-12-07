@@ -53,6 +53,7 @@ This route has no update notices. Run `npx skills@latest update -g` now and then
 - `raise-pr`: the GitHub CLI (`gh`) with the [gh-pr-review](https://github.com/agynio/gh-pr-review) extension, and the [Codex CLI](https://github.com/openai/codex) for the second review.
 - `raise-pr` videos: Node, Google Chrome, `playwright-core` 1.64 or newer in bun's cache (`bun add -g playwright-core`), Playwright's ffmpeg (`npx playwright-core install ffmpeg`), ffmpeg with ffprobe and SVT-AV1 on PATH (`winget install Gyan.FFmpeg`), and `oxipng` for stills.
 - `codex-usage`: the Codex CLI.
+- `coach-me`: Bun; a Slack connector adds your Slack messages.
 - `worktree-ready`: Bun and Git.
 - `ui-pass`: Node, Google Chrome, `playwright` and `@axe-core/playwright` installed in the project, ImageMagick 7, ffmpeg with ffprobe, Playwright's video encoder (`npx playwright install ffmpeg`), an OpenRouter key and the Codex CLI for the two judges, and the modern-web-guidance plugin (`/plugin marketplace add GoogleChrome/modern-web-guidance`, then `/plugin install modern-web-guidance@googlechrome`).
 - `ui-pass` guides: do your own UI and UX research first (layout, states, copy, motion) and save each guide as a folder with an `AGENTS.md` in `skills/ui-pass/guides/`, which git ignores. With the plugin install, updates replace that folder, so keep guides elsewhere and name them in your project's UI rules. `taste.md` is my taste; fork the repo to keep yours.

@@ -16,16 +16,12 @@ If `$ARGUMENTS` is text rather than a number, it is a draft: rewrite it in the u
 ## Gather
 
 1. The window is `$ARGUMENTS` days, or 30 when none is given.
-2. Collect into one scratch `messages.jsonl` everything the user typed in the window, with time, project and session, ordered by session and then time, skipping slash commands:
-   - Claude Code CLI: `display` in `~/.claude/history.jsonl`.
-   - T3 Code, Claude desktop and other SDK apps never write that file: take `type: "user"` lines with string content from `~/.claude/projects/*/*.jsonl` whose `entrypoint` isn't `cli`, skipping `isMeta`, `isSidechain` and `isCompactSummary`.
-   - Codex: `text` in `~/.codex/history.jsonl`.
-   - Drop text that agents or the harness wrote (delegate briefs, side-agent notes, restart notices, automated reviews) and cut long pastes to their first 1,500 characters.
-3. When a Slack tool is connected, add every message the user sent in the window (search `from:` their own user ID, every page) with the replies around it.
-4. Split it into chunks of about 200 KB, each read in full by its own Sonnet subagent, all launched in one message. Each returns:
+2. `bun gather.ts <days> <scratch>/messages.jsonl`, with `gather.ts` from this skill's folder, writes what the user typed to Claude Code and Codex in the window, ordered by session and time, each line with the end of the agent reply before it (`before`).
+3. When a Slack tool is connected, write every message the user sent in the window (search `from:` their own user ID, every page) with the replies around it to `<scratch>/slack.md`.
+4. Split both into chunks of about 200 KB, each read in full by its own Sonnet subagent, all launched in one message. Each returns:
    - Misses: a message, then what showed it was misread (the agent did the wrong thing, the user redid or corrected it, a person asked what they meant or answered a different question), quoted with time.
    - Habits: patterns in how the user writes, each with a count and two quotes.
-5. Check every quote you use, one message each, with `rg -F` against `messages.jsonl`.
+5. Check every quote you use, one message each, with `rg -F` against `jq -r .text messages.jsonl` and `slack.md`, a line at a time for quotes that span lines.
 
 ## Judge
 

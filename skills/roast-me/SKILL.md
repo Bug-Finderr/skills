@@ -13,7 +13,7 @@ Every jab rests on a prompt the user really sent, quoted word for word, or on a 
 
 1. Collect into one scratch `prompts.jsonl` every prompt the user typed, with date and project, oldest first, skipping slash commands:
    - Claude Code CLI: `display` in `~/.claude/history.jsonl`.
-   - T3 Code, Claude desktop and other SDK apps never write that file: take `type: "user"` lines with string content from `~/.claude/projects/*/*.jsonl` whose `entrypoint` isn't `cli`, skipping `isMeta`, `isSidechain` and `isCompactSummary`.
+   - T3 Code, Claude desktop and other SDK apps never write that file: take the text of `type: "user"` lines from `~/.claude/projects/*/*.jsonl` whose `entrypoint` isn't `cli`, skipping `isMeta`, `isSidechain`, `isCompactSummary`, tool results, and lines whose `origin.kind` is set to anything but `human`, whose `promptSource` is `system` or whose `entrypoint` starts with `sdk-` (harness notices and scripts).
    - Codex: `text` in `~/.codex/history.jsonl`.
    - Drop text that agents or the harness wrote (delegate briefs, side-agent notes, restart notices, automated reviews) and cut long pastes to their first 1,500 characters.
 2. Split it into chunks of about 200 KB, each read in full by its own Sonnet subagent, all launched in one message.
