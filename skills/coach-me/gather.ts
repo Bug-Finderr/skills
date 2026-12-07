@@ -2,6 +2,7 @@
 // What the user typed to Claude Code and Codex in the last <days> days, one JSON line each,
 // ordered by session then time, with the end of the agent reply that came before it.
 import { Glob } from "bun";
+import { existsSync } from "fs";
 import { homedir } from "os";
 
 const days = Number(Bun.argv[2]);
@@ -19,8 +20,9 @@ const textOf = (c: string | Block[]) =>
   typeof c === "string" ? c : c.some((b) => b.type === "tool_result") ? "" : c.filter((b) => b.type === "text").map((b) => b.text).join("\n");
 
 const seenSessions = new Set<string>();
-for await (const f of new Glob("*/*.jsonl").scan(`${home}/.claude/projects`)) {
-  const path = `${home}/.claude/projects/${f}`;
+const projects = `${home}/.claude/projects`;
+for await (const f of existsSync(projects) ? new Glob("*/*.jsonl").scan(projects) : []) {
+  const path = `${projects}/${f}`;
   if ((await Bun.file(path).stat()).mtimeMs < since) continue;
   let reply = "";
   for (const line of (await Bun.file(path).text()).split("\n")) {
@@ -37,7 +39,7 @@ for await (const f of new Glob("*/*.jsonl").scan(`${home}/.claude/projects`)) {
     const text = textOf(j.message?.content ?? "").trim();
     if (!text || notTyped.test(text)) continue;
     seenSessions.add(j.sessionId);
-    rows.push({ t: j.timestamp, src: `claude-${j.entrypoint ?? "cli"}`, project: j.cwd ?? "", session: j.sessionId, before: reply ? tail(reply, 400) : undefined, text: clip(text, 1500) });
+    rows.push({ t: j.timestamp, src: `claude-${j.entrypoint ?? "cli"}`, project: j.cwd ?? "", session: j.sessionId, before: reply ? tail(reply, 400) : undefined, text: clip(text, 4000) });
     reply = "";
   }
 }
@@ -46,13 +48,13 @@ for (const line of (await Bun.file(`${home}/.claude/history.jsonl`).text().catch
   if (!line) continue;
   const j = JSON.parse(line);
   if (j.timestamp < since || seenSessions.has(j.sessionId) || !j.display?.trim() || notTyped.test(j.display.trim())) continue;
-  rows.push({ t: new Date(j.timestamp).toISOString(), src: "claude-cli", project: j.project ?? "", session: j.sessionId ?? "", text: clip(j.display.trim(), 1500) });
+  rows.push({ t: new Date(j.timestamp).toISOString(), src: "claude-cli", project: j.project ?? "", session: j.sessionId ?? "", text: clip(j.display.trim(), 4000) });
 }
 for (const line of (await Bun.file(`${home}/.codex/history.jsonl`).text().catch(() => "")).split("\n")) {
   if (!line) continue;
   const j = JSON.parse(line);
   if (j.ts * 1000 < since || !j.text?.trim() || notTyped.test(j.text.trim())) continue;
-  rows.push({ t: new Date(j.ts * 1000).toISOString(), src: "codex", project: "", session: j.session_id, text: clip(j.text.trim(), 1500) });
+  rows.push({ t: new Date(j.ts * 1000).toISOString(), src: "codex", project: "", session: j.session_id, text: clip(j.text.trim(), 4000) });
 }
 
 rows.sort((a, b) => a.session.localeCompare(b.session) || a.t.localeCompare(b.t));

@@ -28,7 +28,7 @@ If `$ARGUMENTS` is text rather than a number, it is a draft: rewrite it in the u
 - A habit counts only when misses or follow-up messages trace back to it; its cost is how many.
 - Judge each channel by its own norms: a short, lowercase or misspelled prompt the agent understood is fine, while a message to people needs the context they lack.
 - A miss with a person outweighs one with an agent: it costs their time and goodwill, not a retry. Messages an agent sent for the user count as the user's.
-- Anger at the model, repeated corrections and rules restated in many sessions are misses too: they show what the first message left out.
+- Anger at the model, repeated corrections and rules restated in many sessions are misses too when the first message left the point out or unclear; when it said it plainly and the agent ignored it, the miss is the agent's.
 
 ## Write
 
