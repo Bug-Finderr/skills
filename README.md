@@ -9,6 +9,7 @@ My agent skills, straight from `~/.claude/skills`. Opinionated: they encode how 
 | [`codex-usage`](skills/codex-usage/SKILL.md) | Drives the OpenAI Codex CLI from another agent for second opinions, reviews, image and document work, and covers its traps. |
 | [`worktree-ready`](skills/worktree-ready/SKILL.md) | Gets a fresh git worktree ready to work in: ignored local files, dependencies, generated types, a free dev port and a typecheck. |
 | [`roast-me`](skills/roast-me/SKILL.md) | Roasts you from everything you've typed to Claude Code and Codex, in English or the language you pass (`/roast-me malayalam`), with a 1 to 10 delusion score. Runs only when you call it. |
+| [`coach-me`](skills/coach-me/SKILL.md) | Coaches how you write from your prompts and, when Slack is connected, your messages: the three habits that cost readers most, each with your own quotes and a rewrite. Pass days for the window (`/coach-me 60`) or paste a draft to have it coached. Runs only when you call it. |
 
 ## Install
 
