@@ -36,8 +36,8 @@ Reply in chat, in plain words, with these parts in order:
 
 1. One line on what already works: a message that landed, quoted, and what showed it landed.
 2. The three habits that cost the most, costliest first, each with:
-   - the habit in one sentence, how often it showed up and how many misses it caused, each count with its rule in a few words (same session, within 3 minutes);
+   - the habit in one sentence, how often it showed up and how many misses it caused, each count from a query you ran and stated in its exact terms (same session, within 3 minutes, same first 25 characters);
    - one or two quotes, each with what followed;
    - the rewrite, in the user's voice, at about the original length and adding nothing they didn't mean;
    - a check they can run before sending.
-3. The habit to practise this week, the one whose misses cost the most, and that rerunning with the same window later shows whether these habits fell.
+3. The habit to practise this week: the one whose misses cost the most.
