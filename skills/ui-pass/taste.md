@@ -23,6 +23,7 @@ The author's taste across projects, one rule per line; fork the repo to keep you
 - A join between sections finishes its fade in empty space, so each heading starts on its own settled background.
 - Signed-in and admin screens are dense and uniform, built from the project's component library.
 - A wide table scrolls sideways inside its column.
+- A chart shows each mark's numbers and the evidence behind it on hover or tap, with long detail in collapsibles under a one-line summary.
 - Features with no backend are not shown.
 - More to scroll shows as an edge shade, not an inner scrollbar or an arrow.
 - Decorations stay in proportion to the text beside them and off text and controls, where they read as buttons.

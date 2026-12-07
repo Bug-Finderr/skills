@@ -1,6 +1,6 @@
 ---
 name: ui-pass
-description: You MUST use this before building or reviewing any web UI, UX, motion, art or copy, even one screen, component or label; it holds the user's taste, the traps and the checks. Also use to set up or run a polish or redesign pass across many screens with the user in the loop, even if they only say "UI pass", "polish the whole UI", "design round", "make it look better" or ask how to start one.
+description: You MUST use this before building or reviewing any web UI, UX, motion, art or copy, even one screen, component, label or artifact page; it holds the user's taste, the traps and the checks. Also use to set up or run a polish or redesign pass across many screens with the user in the loop, even if they only say "UI pass", "polish the whole UI", "design round", "make it look better" or ask how to start one.
 ---
 
 # UI pass
