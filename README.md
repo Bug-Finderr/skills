@@ -8,6 +8,7 @@ My agent skills, straight from `~/.claude/skills`. Opinionated: they encode how 
 | [`ui-pass`](skills/ui-pass/SKILL.md) | Guides any UI work, from one screen to a full polish pass with the user in the loop: my taste, the known traps, and checks at phone and laptop width. |
 | [`codex-usage`](skills/codex-usage/SKILL.md) | Drives the OpenAI Codex CLI from another agent for second opinions, reviews, image and document work, and covers its traps. |
 | [`worktree-ready`](skills/worktree-ready/SKILL.md) | Gets a fresh git worktree ready to work in: ignored local files, dependencies, generated types, a free dev port and a typecheck. |
+| [`roast-me`](skills/roast-me/SKILL.md) | Roasts you from everything you've typed to Claude Code and Codex, in English or the language you pass (`/roast-me malayalam`), with a 1 to 10 delusion score. Runs only when you call it. |
 
 ## Install
 

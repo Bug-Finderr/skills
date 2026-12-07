@@ -10,7 +10,7 @@
     {
       "name": "bf",
       "source": "./",
-      "description": "Opinionated skills for raising PRs end to end, driving the Codex CLI from Claude, running UI polish passes and getting new worktrees ready.",
+      "description": "Opinionated skills for raising PRs end to end, driving the Codex CLI from Claude, running UI polish passes, getting new worktrees ready and roasting you from your own prompts.",
       "category": "engineering",
       "keywords": ["pull-requests", "code-review", "codex", "ui", "design-review", "skills", "git-worktree"]
     }
