@@ -5,7 +5,7 @@ description: You MUST use this, without being asked, as soon as a task that chan
 
 # Raise a PR
 
-Project rules and recent merged PRs win where they differ from this.
+Project rules and recent merged PRs win where they differ from this. In T3, use its PR, thread, check and merge tools in place of the matching `gh` commands; attachments and self-assign still go through `gh pr edit`.
 
 ## Prove
 - Start from latest main and merge it again before every push, until `gh pr view --json mergeable` says MERGEABLE.
@@ -74,5 +74,5 @@ When the user says "review", "finish", "ship" or "release" on a PR, after the lo
 1. Rules: one clean reviewer per rules file (project, global, and any backend or area rules file the project names), line by line over the diff, docs and PR text.
 2. Cut: one agent per area in parallel drops fluff, comments the code already says and code nothing needs. Aim for a small or negative effective delta, not an extreme one, with behaviour unchanged.
 3. Size: `bash scripts/delta.sh <base>...HEAD` before and after the cut; report additions, removals and net.
-4. Re-review the trimmed commit with a fresh agent and a final Codex pass, both told: "Report only bugs that can happen in production or that a user, or an agent acting as one, can exploit. Over-protective asks are out of scope, and so are points already declined on this PR. The project rules decide whether a PR needs an issue."
+4. Ask a fresh Opus agent and Codex to review the trimmed patch for real production bugs or abuse; over-protective asks and points already declined on this PR are out of scope. Point each to the patch and project rules. Include the project’s issue policy and any points to skip from earlier reviews.
 5. Merge (squash) or release only when the user says so ("review" stops at the report), then delete the branch locally and on the remote and remove its worktree and temp files.

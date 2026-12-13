@@ -5,20 +5,21 @@ description: Use when sending work to Codex through the codex CLI - second opini
 
 # Codex CLI usage
 
-Use codex wherever a different model family or a separate context helps, giving it the material, not your conclusion. It generates images, and reads PDFs and office files when a document plugin is installed (`codex plugin list`). A small question takes under a minute, but a real review takes 15 to 45 minutes, so batch questions into one run.
+Use codex wherever a different model family or a separate context helps, giving it the task, a source and only what it can’t discover. It generates images, and reads PDFs and office files when a document plugin is installed (`codex plugin list`). A small question takes under a minute, but a real review takes 15 to 45 minutes, so batch questions into one run.
 
 ## How
 
-Run from bash, not `cmd /c`. Leave out `-m` and the reasoning effort so the run uses `~/.codex/config.toml`; pass `-c model_reasoning_effort=...` only for another level:
+- Run from Bash with `-c model_reasoning_effort=high` unless the user asks for another level; the configured default is higher.
+- Start free-form briefs with “Delegated task.” so Codex knows it is answering another agent.
 
 ```bash
-codex exec --ephemeral --skip-git-repo-check -C "/path/to/workdir" \
-  -o answer-<sha>-<time>.md "prompt" -i screenshot.png </dev/null 2>err.log
+codex exec --ephemeral --skip-git-repo-check -c model_reasoning_effort=high -C "/path/to/workdir" \
+  -o answer-<sha>-<time>.md "Delegated task. <brief>" -i screenshot.png </dev/null 2>err.log
 ```
 
 - `--ephemeral` keeps one-off runs out of the user's Codex history; drop it only when a later `resume` or `fork` needs the session.
 - Without `</dev/null`, codex hangs on "Reading additional input from stdin...".
-- A long prompt can come from a file: pass `-` as the prompt and `<prompt.md`.
+- The same short brief can come from a file. Pass `-` as the prompt and `<prompt.md`.
 - A prompt right after `-i` is read as an image: put the prompt first, or use `-i img.png -- "prompt"`.
 - `-o` is written only when the run ends.
 - Give every run its own `-o` file: a reused name hands back an earlier answer when a run fails.

@@ -1,12 +1,14 @@
 ---
 name: ui-pass
-description: You MUST use this before building or reviewing any web UI, UX, motion, art or copy, even one screen, component, label or artifact page; it holds the user's taste, the traps and the checks. Also use to set up or run a polish or redesign pass across many screens with the user in the loop, even if they only say "UI pass", "polish the whole UI", "design round", "make it look better" or ask how to start one.
+description: You MUST use this before building or reviewing any web UI, UX, motion, art or copy, even one screen, component, label, artifact or HTML report; it holds the user's taste, the traps and the checks. Also use to set up or run a polish or redesign pass across many screens with the user in the loop, even if they only say "UI pass", "polish the whole UI", "design round", "make it look better" or ask how to start one.
 ---
 
 # UI pass
 
 Project rules, the project's component library and the user's own words win, over modern-web-guidance too. Script usage, config and traps are in `reference.md`.
 
+- Use diagrams where they replace long text.
+- Let artifact and report paragraphs and lists fill their column without a separate width cap.
 - Before proposing, building or reviewing, read `taste.md`, the project's taste file and the matching sections of each `guides/*/AGENTS.md` when present.
 - Before calling a change done, `ui-check.mjs` passes on every changed screen and you read its 44px warnings, console errors and 2x crops for spacing, alignment and wrapping between blocks.
 
@@ -15,8 +17,8 @@ Project rules, the project's component library and the user's own words win, ove
 - For a second opinion, brief a fresh agent with `review.md`. Then stop: it is not a pass.
 
 ## Setup: nothing changes yet
-- Research every rule and skill that touches UI (file and line), the live UI and real-visitor vitals, outside methods with evidence they beat a plain prompt, and one modern-web-guidance `legacy-scan` of the source for old idioms worth modernizing.
-- Publish one designed page: polish or redesign, decisions with your recommendation each, the user's three gates (pick a direction, approve the pilot, final review), scoring, keep/edit/cut per rule, and skills on, name-only or off. Then stop.
+- Research every rule and skill that touches UI (file and line), the live UI and real-visitor vitals, outside methods with evidence they beat a plain prompt, and, where installed, one modern-web-guidance `legacy-scan` of the source for old idioms worth modernizing.
+- Publish one designed page (in Codex, show it inline): polish or redesign, decisions with your recommendation each, the user's three gates (pick a direction, approve the pilot, final review), scoring, keep/edit/cut per rule, and skills on, name-only or off. Then stop.
 - Apply what the user approves: UI rules in one path-scoped rules file (extend the project's own); skills that contradict the look off, style skills name-only.
 - The rules file points to design guides, never summarises them: each `guides/*/AGENTS.md` here and any the project names.
 - Settings, skill switches and hooks may need a reload or new session to apply: say so and stop until then.

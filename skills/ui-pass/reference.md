@@ -34,7 +34,7 @@ export default {
   - Sets are cut into viewport pieces and only the 6 phone and 4 wider pieces that changed most are judged; `tiles.json` lists the rest as `dropped`. Content pushed down shifts every piece below it, so crop such screens to the changed element.
   - A judge that never calls the control the same, or skips a pair or answers it with anything but one X, Y or same, makes the run unaccepted: rerun it once, then drop it for that round and say so.
   - `--judges muse` first, then `codex` only on what Muse accepted.
-- `scripts/picks/make.mjs <picks.json> [outDir]`: builds the page and its `files.json` map; build inside the project or the session scratchpad.
+- `scripts/picks/make.mjs <picks.json> [outDir] [--inline]`: builds the page and its `files.json` map; build inside the project or the session scratchpad. `--inline` instead embeds the media in one `index.html`, for hosts without artifacts.
 - `scripts/motion/record.mjs <set> [moment-prefix...] [--moments ui-pass.moments.mjs] [--dir shots] [--widths 390,1440] [--data] [--skip-done] [--list] [--jobs 3]`: each moment gives an MP4 clip, a strip every 100 ms and a reduced-motion end still. Widths 390 and 1440 only. `--jobs 1` when frame timing must be exact on a busy machine. `--skip-done` reruns only the takes `report.json` marks failed.
 - `scripts/motion/compare.mjs [a=before] [b=after]`: stacks a's strip over b's per moment.
 - Moments file: default export, an array of `{ id, widths: [390, 1440], account?, route, data?, run(page, h) }`; `run` opens `h.base + route` itself, calls `h.start()` where the clip begins, then triggers and waits with fixed waits. `data: true` moments save or pay, so they run only with `--data`.
@@ -44,10 +44,11 @@ export default {
 - Before sharing, write, read back and delete a probe record. Rename an answered question's options only after saving its answer.
 - Answers are one record per question id, `{choice, note}`, in collection `picks`; keep a copy on disk.
 - Comment threads on the page are a second channel: reply, act, then resolve.
+- In Codex, build with `--inline` and show the page with html_render's `path`; it lists the picks as text for the user to paste into chat, so the probe, collection and comment lines above don't apply.
 - A checks-only page is the tracker: every screen before and after.
 
 ## Drawing
-- Codex draws (`codex-usage` skill, high effort) from a rules file: no code, HTML, CSS or SVG, and every image opened and checked before it counts.
+- Codex draws (from Claude through the `codex-usage` skill at high effort, in Codex with its own image tool) from a rules file: no code, HTML, CSS or SVG, and every image opened and checked before it counts.
 - Attach at most four small references (JPEG under about 250 KB): the site, real content samples, the finish bar and an approved layout; 8-24 MB references stalled uploads until nothing finished.
 - Draw each direction's hero frame first and attach it to that direction's other frames, or the hero object changes between images.
 - Draw briefs give exact layout at 390x844 and 1440x900, every visible word and the test data; check every word and redraw a failing image at most twice.
@@ -58,6 +59,7 @@ export default {
 - Art in a project's style: Codex image generation with the project's reference sheets on a flat magenta background, then key the magenta out and ship WebP at the displayed sizes.
 
 ## Hooks, devices and copy drafts
+- Codex runs the project's lint on changed lines after each edit batch instead of this hook.
 - Lint hook in `.claude/settings.local.json`: `PostToolUse` on `Edit|Write|MultiEdit` runs a project script that reads `tool_input.file_path` from stdin, checks only lines added against main, and exits 2 with the report on stderr. Test it by planting a violation.
 - Real Android phone: `adb reverse tcp:<port> tcp:<port>` for the dev server and backend, `adb forward tcp:9222 localabstract:chrome_devtools_remote`, then `chromium.connectOverCDP("http://127.0.0.1:9222")` or the chrome-android MCP. Chrome must be in front for screenshots; USB with Stay awake is faster than wireless.
 - Copy drafts: `opencode run --archived -m openrouter/meta/muse-wonder "<brief>" </dev/null`. For related asks, prime one session with the product brief and fork it per ask with `-s <id> --fork`; blind critics always get a fresh session.
