@@ -3,7 +3,9 @@ import { copyFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "
 import { dirname, extname, join, resolve } from "node:path";
 import { encodeClip, ffprobe } from "../ffmpeg.mjs";
 
-const [input, outArg] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const inline = args.includes("--inline");
+const [input, outArg] = args.filter((arg) => arg !== "--inline");
 const spec = resolve(input);
 const out = resolve(outArg ?? dirname(spec));
 mkdirSync(out, { recursive: true });
@@ -43,7 +45,11 @@ function convert(m) {
   const phone = m.phone ?? /phone|390/i.test(`${m.cap} ${m.src}`);
   const video = /\.(webm|mp4)$/i.test(from);
   const key = video ? from : `${from}|${phone}`;
-  if (!made.has(key)) made.set(key, video ? clip(from) : still(from, phone));
+  if (!made.has(key)) {
+    const path = video ? clip(from) : still(from, phone);
+    const mime = video ? "video/" + extname(path).slice(1).toLowerCase() : "image/webp";
+    made.set(key, inline ? `data:${mime};base64,${readFileSync(files[path], "base64")}` : path);
+  }
   return { ...m, src: made.get(key), phone, video };
 }
 
@@ -62,15 +68,24 @@ const page = {
 const list = Object.entries(files).map(([path, from]) => ({ path, from, size: statSync(from).size }));
 const total = list.reduce((n, f) => n + f.size, 0);
 const big = list.find((f) => f.size > 15e6);
-if (big || list.length > 510 || total > 256e6) {
+if (!inline && (big || list.length > 510 || total > 256e6)) {
   console.error(big ? `${big.path} is over 15 MB: shorten or shrink it.` : `${list.length} files, ${(total / 1e6).toFixed(1)} MB: over one version's cap, so split the page.`);
   process.exit(1);
 }
 const data = `const PAGE = ${JSON.stringify(page).replace(/</g, "\\u003c")};`;
 const html = readFileSync(new URL("page.html", import.meta.url), "utf8")
-  .replace("<title></title>", `<title>${page.title.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</title>`)
+  .replace("<html", inline ? "<html data-inline" : "<html")
+  .replace("<title></title>", () => `<title>${page.title.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</title>`)
   .replace("/*DATA*/", () => data);
+if (inline && Buffer.byteLength(html) > 16e6) {
+  console.error(`The inline page is ${(Buffer.byteLength(html) / 1e6).toFixed(1)} MB, over 16 MB: split the page or shorten its clips.`);
+  process.exit(1);
+}
 writeFileSync(join(out, "index.html"), html);
+if (inline) {
+  console.log(join(out, "index.html"));
+  process.exit(0);
+}
 const batches = [{}];
 let bytes = 0;
 for (const f of list) {

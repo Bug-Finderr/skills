@@ -17,12 +17,12 @@ if (here === main) {
   process.exit(0);
 }
 
-// A worktree inside the main checkout already loads its CLAUDE.local.md from the parent folder.
+// Claude reads CLAUDE.local.md from parent folders, so a worktree inside the repo already has it; Codex reads AGENTS.md only within the worktree.
 const fromMain = relative(main, here);
 const nested = !fromMain.startsWith("..") && !isAbsolute(fromMain);
 // Only ignored paths: a tracked file is already in the worktree's branch, or deliberately absent from it.
 const ignored = (paths: string) => git(main, ["check-ignore", "-z", "--stdin"], paths).split("\0").filter(Boolean);
-const local = [...(nested ? [] : ["CLAUDE.local.md"]), ".claude/settings.local.json", ".claude/rules"];
+const local = ["AGENTS.md", ...(nested ? [] : ["CLAUDE.local.md"]), ".claude/settings.local.json", ".claude/rules"];
 const wanted = new Set(ignored(`${local.join("\0")}\0`));
 const includeFile = join(main, ".worktreeinclude");
 if (existsSync(includeFile)) {

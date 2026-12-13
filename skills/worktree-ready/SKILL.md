@@ -5,13 +5,13 @@ description: Use right after a git worktree is created, by an agent, an app or b
 
 # Get a worktree ready
 
-Claude Code's own worktrees sit inside the repo, so parent-folder rules still load and `.worktreeinclude` copies ignored files; worktrees made elsewhere, by other apps or by hand, get neither. A small model can run these steps.
+A new worktree lacks the main checkout's ignored files, private rules included, and an agent may not load rules from the folders above it. A small model can run these steps.
 
 ## Steps
 
 Run every step from the worktree's root. If the project's rules name their own worktree script or folders it links into worktrees, run that script too and never copy those folders.
 
-1. Run `bun <this skill's folder>/scripts/worktree-include.ts`. It copies, from the main checkout, the git-ignored files matching its `.worktreeinclude` plus `.claude/settings.local.json`, `.claude/rules/` and, for a worktree outside the repo, `CLAUDE.local.md`, and never overwrites a file already here.
+1. Run `bun <this skill's folder>/scripts/worktree-include.ts`. It copies, from the main checkout, the git-ignored files matching its `.worktreeinclude` plus `AGENTS.md`, `.claude/settings.local.json`, `.claude/rules/` and, for a worktree outside the repo, `CLAUDE.local.md`, and never overwrites a file already here. Read any rules it copies before editing.
 2. If the main checkout has ignored files a worktree needs (env files, local config the app reads) and no `.worktreeinclude`, write one at its root in gitignore syntax, without dependency or build folders, leave it uncommitted for the user to decide on, and run step 1 again.
 3. Install dependencies from the lockfile, with its package manager in frozen mode (for example `bun install --frozen-lockfile`). Never junction or symlink `node_modules`, a virtualenv or a build cache from the main checkout: both sides break when either changes dependencies, and deleting the worktree can delete the main checkout's copy.
 4. Regenerate the code the typecheck needs, taking the steps from the project's scripts, README or CI. Skip any step that deploys or writes to a shared backend, and say so.

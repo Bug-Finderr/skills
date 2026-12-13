@@ -1,6 +1,6 @@
 # skills
 
-My agent skills, straight from `~/.claude/skills`. Opinionated: they encode how I work. Take them as they are or fork them.
+My agent skills for Claude Code and Codex. They encode how I work. Take them as they are or fork them.
 
 | Skill | What it does |
 |---|---|
@@ -13,7 +13,11 @@ My agent skills, straight from `~/.claude/skills`. Opinionated: they encode how 
 
 ## Install
 
-Pick one route. Using both gives you every skill twice.
+Choose one install route per host to avoid duplicates.
+
+### Codex from a local clone
+
+Link the `skills/ui-pass`, `skills/raise-pr` and `skills/worktree-ready` folders into `~/.agents/skills/`, then start a fresh session.
 
 ### Claude Code (plugin, gets updates)
 

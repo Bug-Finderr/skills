@@ -1,37 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title></title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{
-  --bg:#f7f7f5; --panel:#ffffff; --sunk:#eeeeeb; --ink:#1c1c1b; --muted:#5d5d58; --line:#d5d5cf; --accent:#2f5bd3;
+  --bg:#f7f7f5; --panel:#ffffff; --sunk:#eeeeeb; --ink:#1c1c1b; --dim:#5d5d58; --line:#d5d5cf; --focus:#2f5bd3;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SF Mono",Consolas,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#151515; --panel:#1f1f1e; --sunk:#0f0f0f; --ink:#ececea; --muted:#a3a39d; --line:#3a3a37; --accent:#8aa9ff; color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#151515; --panel:#1f1f1e; --sunk:#0f0f0f; --ink:#ececea; --muted:#a3a39d; --line:#3a3a37; --accent:#8aa9ff; color-scheme:dark}
+  --bg:#151515; --panel:#1f1f1e; --sunk:#0f0f0f; --ink:#ececea; --dim:#a3a39d; --line:#3a3a37; --focus:#8aa9ff; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151515; --panel:#1f1f1e; --sunk:#0f0f0f; --ink:#ececea; --dim:#a3a39d; --line:#3a3a37; --focus:#8aa9ff; color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans)}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 72px}
 h1{font-size:clamp(26px,4vw,34px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
 h2{font-size:21px;line-height:1.25;margin:0;text-wrap:balance}
 h3{font-size:16px;line-height:1.35;margin:0;display:inline}
 p{margin:0}
-.muted{color:var(--muted)}
+.muted{color:var(--dim)}
 [hidden]{display:none!important}
 section.block{display:flex;flex-direction:column;gap:12px;padding-block:28px;border-top:2px solid var(--line)}
-.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0;font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0;font-size:13px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .status b{color:var(--ink)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.subhead{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:22px}
+.subhead{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding-top:22px}
 .q-block{padding-block:14px;border-top:1px dashed var(--line)}
 .q-block:first-of-type{border-top:0}
 .q-block>summary{cursor:pointer;padding-block:10px;min-height:44px;box-sizing:border-box}
 .q-block>header{padding-block:10px}
-.q-block>summary:focus-visible,.opt>summary:focus-visible,.chip:focus-visible,.note:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.q-block>summary:focus-visible,.opt>summary:focus-visible,.chip:focus-visible,.note:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 details.opt{display:block}
 .opt>summary{cursor:pointer;min-height:44px;box-sizing:border-box}
 .opt>summary .line{display:block;margin-top:8px}
 .opt[open]>summary{margin-bottom:10px}
-.answer{display:inline-block;max-width:100%;margin-left:10px;font:600 12px var(--mono);color:var(--accent)}
+.answer{display:inline-block;max-width:100%;margin-left:10px;font:600 12px var(--mono);color:var(--focus)}
 .body{display:flex;flex-direction:column;gap:10px;padding-top:6px}
 .opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .opts.full{grid-template-columns:minmax(0,1fr)}
@@ -39,9 +44,9 @@ details.opt{display:block}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px}
 .tag{align-self:flex-start;font:600 12px var(--mono);padding:1px 8px;border:1px solid currentColor;border-radius:999px}
 .opt .line,.rec-line{font-size:14px}
-.facts{font-size:14px;color:var(--muted)}
+.facts{font-size:14px;color:var(--dim)}
 figure{margin:0;min-width:0}
-figcaption{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+figcaption{font-size:13px;font-weight:600;color:var(--dim);margin-bottom:4px}
 .shot,video{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:var(--sunk)}
 video{background:#000}
 .shot.phone{max-width:260px}
@@ -62,13 +67,26 @@ video.phone{max-width:280px}
 .chip{font:600 13px var(--sans);min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .note{flex:1 1 240px;min-width:0;font:16px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px}
-.saved{font-size:12px;color:var(--muted);min-width:5ch}
+.saved{font-size:12px;color:var(--dim);min-width:5ch}
+#answers{box-sizing:border-box;width:100%;resize:vertical;padding:8px;background:var(--panel);color:var(--ink);font:14px var(--mono);border:1px solid var(--line);border-radius:6px}
+#transfer{padding-block:10px}
+#copy{margin-right:8px}
+:root[data-inline] body{background:transparent;--bg:var(--background,Canvas);--ink:var(--foreground,CanvasText);--dim:var(--muted-foreground,GrayText);--panel:var(--card,Canvas);--line:var(--border,GrayText);--sunk:var(--secondary,Canvas);--focus:var(--ring,LinkText);--sans:var(--font-sans,system-ui);--mono:var(--font-mono,monospace)}
+:root[data-inline] .wrap{padding:0}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <h1 id="title"></h1>
   <p class="muted" id="intro"></p>
   <div class="status" id="status">Loading your saved picks…</div>
+
+  <div id="transfer" hidden>
+    <textarea id="answers" aria-label="Answers to paste into chat" readonly rows="2"></textarea>
+    <button id="copy" class="chip" type="button">Copy picks</button>
+    <span id="feedback" role="status"></span>
+  </div>
 
   <section class="block" id="opts">
     <h2>Pick one each</h2>
@@ -125,6 +143,7 @@ function pickRow(id, question, options) {
     row.append(b);
   }
   note.oninput = () => {
+    if (!store) return save(id, { note: note.value });
     clearTimeout(pending.get(id));
     pending.set(id, setTimeout(() => {
       pending.delete(id);
@@ -153,10 +172,7 @@ async function save(id, patch) {
   picks.set(id, { choice: "", note: "", ...picks.get(id), ...patch });
   paint(id);
   const flag = rows.get(id).querySelector(".saved");
-  if (!store) {
-    flag.textContent = "Not saved";
-    return;
-  }
+  if (!store) return updateAnswers();
   // One write at a time per document; the last state wins.
   const data = picks.get(id);
   const job = (writing.get(id) ?? Promise.resolve()).then(async () => {
@@ -221,6 +237,31 @@ function renderChecks(list) {
   }
 }
 
+function updateAnswers() {
+  const lines = [];
+  for (const id of items.keys()) {
+    const p = picks.get(id);
+    if (answered(p)) lines.push(`${id}: ${[p.choice, p.note].filter(Boolean).join(" | ")}`);
+  }
+  $("#status").textContent = `${lines.length} of ${items.size} answered. Paste your picks into chat before closing this page.`;
+  $("#transfer").hidden = !lines.length;
+  $("#answers").value = lines.join("\n");
+  $("#feedback").textContent = "";
+}
+
+$("#copy").onclick = async () => {
+  const answers = $("#answers");
+  const text = answers.value;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (answers.value === text) $("#feedback").textContent = "Copied. Paste into chat.";
+  } catch {
+    answers.focus();
+    answers.select();
+    $("#feedback").textContent = "Copy the selected text and paste it into chat.";
+  }
+};
+
 async function boot() {
   $("#title").textContent = PAGE.title;
   $("#intro").textContent = PAGE.intro ?? "";
@@ -247,10 +288,16 @@ async function boot() {
       ready();
     }
   }, 10000);
-  store = await window.claude?.use?.("db");
+  if (!document.documentElement.hasAttribute("data-inline")) {
+    try {
+      store = await window.claude?.use?.("db");
+    } catch {
+      store = null;
+    }
+  }
   if (!store) {
     clearTimeout(timer);
-    status.textContent = "Picks save once this page is published on claude.ai; here they are not kept.";
+    updateAnswers();
     ready();
     return;
   }
@@ -279,3 +326,5 @@ async function boot() {
 }
 boot();
 </script>
+</body>
+</html>
