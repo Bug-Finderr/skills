@@ -44,7 +44,7 @@ export default {
 - Before sharing, write, read back and delete a probe record. Rename an answered question's options only after saving its answer.
 - Answers are one record per question id, `{choice, note}`, in collection `picks`; keep a copy on disk.
 - Comment threads on the page are a second channel: reply, act, then resolve.
-- In Codex, build with `--inline` and show the page with html_render's `path`; it lists the picks as text for the user to paste into chat, so the probe, collection and comment lines above don't apply.
+- In Codex, build with `--inline` and show the page with html_render's `path`, or give the user the local file where that tool is missing; it lists the picks as text for the user to paste into chat, so the probe, collection and comment lines above don't apply.
 - A checks-only page is the tracker: every screen before and after.
 
 ## Drawing

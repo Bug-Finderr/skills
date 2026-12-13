@@ -9,7 +9,7 @@ Use codex wherever a different model family or a separate context helps, giving 
 
 ## How
 
-- Run from Bash with `-c model_reasoning_effort=high` unless the user asks for another level; the configured default is higher.
+- Run from Bash with `-c model_reasoning_effort=high` unless the user asks for another level.
 - Start free-form briefs with “Delegated task.” so Codex knows it is answering another agent.
 
 ```bash
