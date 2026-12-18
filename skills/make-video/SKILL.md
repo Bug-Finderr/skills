@@ -7,7 +7,7 @@ description: Use for any video or screen recording (an app flow, demo, walkthrou
 
 Project rules win where they differ from this.
 - The scripts record a page in Chrome; edit or extend them freely for other needs, such as desktop apps, the terminal or audio.
-- Anything that isn't a page yet (an explainer, slides, a chart) is built as a local HTML page first.
+- An explainer, slides or a chart is built as a local HTML page first.
 
 ## One flow
 `scripts/vlib.mjs` with Node, starting from `scripts/example-flow.mjs`.
@@ -30,11 +30,11 @@ For a flow several people share, or a how-to: `scripts/walkthrough.mjs`, startin
 - Size screens with `viewport` (`PHONE` by default, `DESKTOP` for a laptop) so the nav and what changes are in view.
 - Captions (`say`) are one short line per beat in the audience's words, a longer `ms` for two lines, and none for what the screen already says.
 - Each caption names the exact path and button in `<b>` and what it changes on the other screens.
-- `press` rings a control before tapping it; `ring` points at what changed on another screen.
+- `press` rings every control before tapping it; `ring` points at what changed on another screen.
 - Scroll first, then caption a step before its result shows, once real content is on screen.
 - Never ring a control the caption says isn't used.
 - A QR or camera step scans the real QR through `cameraBrowser`, unless a typed fallback is the case shown.
-- Each scene makes its own uniquely named test data, so a changed step re-records only its scene and `compose` rejoins it.
+- Each scene makes its own uniquely named test data in the state the one before left, so a changed step re-records only its scene and `compose` rejoins it.
 
 ## Check
 Check each video, or each `parts/<scene>.mp4`, with `scripts/sheet.mjs`, and watch a walkthrough once in full before sending it.
