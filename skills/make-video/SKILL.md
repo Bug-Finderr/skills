@@ -38,7 +38,7 @@ For a flow several people share, or a how-to: `scripts/walkthrough.mjs`, startin
 - Each scene makes its own uniquely named test data in the state the one before left, so a changed step re-records only its scene and `compose` rejoins it.
 
 ## Voice
-- On when the `MAKE_VIDEO_VOICE` environment variable or `--voice <Name>` names a voice; `--no-voice` turns it off for one run.
+- On by default when `~/.config/make-video/voice` holds a voice name, so read it before writing captions; `--voice <Name>` picks another and `--no-voice` turns it off, for one run.
 - Phonon speaks each caption, which stays up as long as its speech.
 - `uvx ptts --lang en --list-voices` lists voices.
 - Pass every caption to `prepare` from `scripts/voice.mjs` before recording; a line voiced mid-take leaves a pause.

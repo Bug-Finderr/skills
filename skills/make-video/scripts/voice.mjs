@@ -5,8 +5,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+// The default lives in a file, not an env var: apps started before an env var was set never see it.
+const SETTING = path.join(os.homedir(), ".config", "make-video", "voice");
+const saved = () => (fs.existsSync(SETTING) ? fs.readFileSync(SETTING, "utf8").trim() || null : null);
 const i = process.argv.indexOf("--voice");
-export const VOICE = process.argv.includes("--no-voice") ? null : i < 0 ? process.env.MAKE_VIDEO_VOICE || null : process.argv[i + 1];
+export const VOICE = process.argv.includes("--no-voice") ? null : i < 0 ? saved() : process.argv[i + 1];
 const CACHE = path.join(os.homedir(), ".cache", "make-video-voice", VOICE ?? "");
 if (VOICE) fs.mkdirSync(CACHE, { recursive: true });
 const plain = (text) => text.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
