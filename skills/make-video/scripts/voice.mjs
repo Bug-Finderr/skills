@@ -17,7 +17,7 @@ let misses = 0;
 /** Voices `texts` ahead of recording, 6 at a time, so no caption waits on speech mid-take. */
 export async function prepare(texts) {
   if (!VOICE) return;
-  const todo = [...new Map(texts.map((text) => [fileOf(text), text])).values()].filter((text) => !fs.existsSync(fileOf(text)));
+  const todo = [...new Map(Array.from(texts, (text) => [fileOf(text), text])).values()].filter((text) => !fs.existsSync(fileOf(text)));
   const run = (text) =>
     new Promise((done, fail) =>
       spawn("uvx", args(text, fileOf(text)), { stdio: "ignore" }).on("exit", (code) => (code !== 0 ? fail(new Error(`ptts failed on: ${text}`)) : done())),
