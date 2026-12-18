@@ -1,4 +1,5 @@
-// Optional narration: `--voice <Name>` speaks each caption with Phonon (free, local, CPU). Lines are cached by voice and text.
+// Optional narration with Phonon (free, local, CPU): on when MAKE_VIDEO_VOICE or `--voice <Name>` names a voice, off with `--no-voice`.
+// Lines are cached by voice and text.
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -6,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 
 const i = process.argv.indexOf("--voice");
-export const VOICE = i < 0 ? null : process.argv[i + 1];
+export const VOICE = process.argv.includes("--no-voice") ? null : i < 0 ? process.env.MAKE_VIDEO_VOICE || null : process.argv[i + 1];
 const CACHE = path.join(os.homedir(), ".cache", "make-video-voice", VOICE ?? "");
 const plain = (text) => text.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 const fileOf = (text) => path.join(CACHE, `${createHash("sha1").update(plain(text)).digest("hex").slice(0, 16)}.wav`);

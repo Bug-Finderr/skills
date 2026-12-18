@@ -36,9 +36,9 @@ For a flow several people share, or a how-to: `scripts/walkthrough.mjs`, startin
 - A QR or camera step scans the real QR through `cameraBrowser`, unless a typed fallback is the case shown.
 - Each scene makes its own uniquely named test data in the state the one before left, so a changed step re-records only its scene and `compose` rejoins it.
 
-## Voice (only when asked)
-- Run with `--voice <Name>`: each caption is also spoken by Phonon (free, local, CPU) and stays up as long as its speech.
-- The user's voices: Russell or Preston (male), Brooklyn or Marlowe (female); `uvx ptts --lang en --list-voices` lists the rest.
+## Voice
+- On when the `MAKE_VIDEO_VOICE` environment variable or `--voice <Name>` names a voice; `--no-voice` turns it off for one run.
+- Phonon (free, local, CPU) speaks each caption, which stays up as long as its speech; `uvx ptts --lang en --list-voices` lists voices.
 - Pass every caption to `prepare` from `scripts/voice.mjs` before recording; a line voiced mid-take leaves a pause, and the run says so.
 - Write voiced captions to be heard: words, not symbols.
 
