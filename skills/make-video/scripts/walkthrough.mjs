@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { encoder, isPhone, launch, PHONE } from "./vlib.mjs";
+import { AUDIO, reportMisses, speech, voiceMix } from "./voice.mjs";
 
 const THEMES = {
   dark: {
@@ -95,12 +96,21 @@ function overlay() {
 // What each screen said and did when, for `compose`: captions go under the screen, and the acting screen stays bright.
 const screenOf = new WeakMap();
 let log = [];
+let quietAt = 0;
 const acted = (page, caption) => log.push({ key: screenOf.get(page), at: Date.now(), ...caption });
 
 /** Captions `html` under this page's screen for `ms`; `<b>` sets the words to look at in bold. */
 export async function say(page, html, ms = 2600) {
-  acted(page, { html, ms });
-  await page.waitForTimeout(ms);
+  const voice = speech(html);
+  if (voice) {
+    // Screens captioned together speak in turn, never over each other.
+    const from = Math.max(Date.now(), quietAt);
+    quietAt = from + voice.ms + 300;
+    await page.waitForTimeout(from - Date.now());
+  }
+  const shown = voice ? Math.max(ms, voice.ms + 450) : ms;
+  acted(page, { html, ms: shown, voice: voice?.file });
+  await page.waitForTimeout(shown);
 }
 
 /** Rings a control with an arrow, scrolled into view first. */
@@ -168,7 +178,7 @@ export async function scene(browser, outDir, name, people, run) {
         moments: log.map(({ key, at }) => ({ key, before: before(at) })),
         captions: log
           .filter((entry) => entry.html)
-          .map(({ key, html, at, ms }) => ({ key, html, before: before(at), seconds: ms / 1000 })),
+          .map(({ key, html, at, ms, voice }) => ({ key, html, voice, before: before(at), seconds: ms / 1000 })),
       },
       null,
       2,
@@ -257,6 +267,10 @@ export async function compose(outDir, cards, out, { theme = "dark", codec } = {}
     .filter((name) => name !== "intro" && name !== "end")
     .map((name) => ({ name, ...JSON.parse(fs.readFileSync(path.join(outDir, name, "scene.json"), "utf8")) }));
   const t = THEMES[theme];
+  // With any spoken caption every part gets a sound track, silent where nobody speaks, so the parts still join losslessly.
+  const voiced = scenes.some((s) => s.captions.some((c) => c.voice));
+  const silence = voiced ? ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"] : [];
+  const sound = (map) => (voiced ? ["-map", map, ...AUDIO, "-shortest"] : []);
 
   // The frame, cards, captions and screen masks are drawn as web pages, so they get real type, corners and shadows.
   const browser = await launch();
@@ -286,7 +300,7 @@ export async function compose(outDir, cards, out, { theme = "dark", codec } = {}
       path.join(parts, `${name}-card.png`),
     );
     const file = path.join(parts, `${name}-card.mp4`);
-    encode(["-loop", "1", "-t", "3", "-i", png, "-vf", "fps=30,format=yuv420p"], file);
+    encode(["-loop", "1", "-t", "3", "-i", png, ...silence, "-vf", "fps=30,format=yuv420p", ...(voiced ? ["-map", "0:v"] : []), ...sound("1:a")], file);
     return file;
   }
 
@@ -321,7 +335,7 @@ export async function compose(outDir, cards, out, { theme = "dark", codec } = {}
       filters.push(`[${input}:v]trim=start=${(lengths[i] - length).toFixed(2)},setpts=PTS-STARTPTS,fps=30,scale=${b.w}:${b.h},format=rgba[s${i}_0]`);
       spans[i].forEach(([from, to], j) => {
         filters.push(
-          `color=c=${t.dim}:s=${b.w}x${b.h}:r=30:d=${length.toFixed(2)},format=rgba,fade=t=in:st=${from.toFixed(2)}:d=${FADE}:alpha=1,fade=t=out:st=${(to - FADE).toFixed(2)}:d=${FADE}:alpha=1[d${i}_${j}]`,
+          `color=c=${t.dim}:s=${b.w}x${b.h}:r=30:d=${length.toFixed(2)},format=rgba,fade=t=in:st=${Math.max(0, from).toFixed(2)}:d=${FADE}:alpha=1,fade=t=out:st=${(to - FADE).toFixed(2)}:d=${FADE}:alpha=1[d${i}_${j}]`,
           `[s${i}_${j}][d${i}_${j}]overlay=shortest=1[s${i}_${j + 1}]`,
         );
       });
@@ -336,7 +350,7 @@ export async function compose(outDir, cards, out, { theme = "dark", codec } = {}
     // again. One caption row under the tallest screen, so side-by-side captions line up.
     const captionY = boxes[0].y + Math.max(...boxes.map((box) => box.h)) + CAPTION.gap;
     let last = `bg${columns.length}`;
-    const timed = captions.map((c) => ({ ...c, from: length - c.before })).sort((a, b) => a.from - b.from);
+    const timed = captions.map((c) => ({ ...c, from: Math.max(0, length - c.before) })).sort((a, b) => a.from - b.from);
     for (const [j, c] of timed.entries()) {
       const b = boxes[columns.findIndex((column) => column.key === c.key)];
       const next = timed.find((other) => other.key === c.key && other.from > c.from)?.from ?? length;
@@ -355,7 +369,12 @@ export async function compose(outDir, cards, out, { theme = "dark", codec } = {}
       input += 1;
     }
     const file = path.join(parts, `${name}.mp4`);
-    encode([...inputs, "-filter_complex", filters.join(";"), "-map", `[${last}]`], file);
+    const spoken = timed.filter((c) => c.voice).map((c) => ({ file: c.voice, at: c.from }));
+    const mix = spoken.length ? voiceMix(spoken, input) : null;
+    if (mix) inputs.push(...mix.inputs);
+    else inputs.push(...silence);
+    if (mix) filters.push(mix.filter);
+    encode([...inputs, "-filter_complex", filters.join(";"), "-map", `[${last}]`, ...sound(mix ? "[voice]" : `${input}:a`)], file);
     return file;
   }
 
@@ -366,5 +385,6 @@ export async function compose(outDir, cards, out, { theme = "dark", codec } = {}
   const listFile = path.join(parts, "list.txt");
   fs.writeFileSync(listFile, list.map((file) => `file '${file.replaceAll("\\", "/")}'`).join("\n"));
   run(["-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", "-movflags", "+faststart", out]);
+  reportMisses();
   return Math.round(duration(out));
 }

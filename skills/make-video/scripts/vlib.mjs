@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { AUDIO, reportMisses, speech, voiceMix } from "./voice.mjs";
 
 const CACHE = path.join(os.homedir(), ".bun/install/cache");
 // bun keeps several playwright-core versions; take the newest.
@@ -69,6 +70,9 @@ function ripple(look) {
 }
 
 export const consoleErrors = [];
+// When each recording started and the speech placed on it, for `--voice`.
+const started = new WeakMap();
+const cues = new WeakMap();
 
 export function launch(args = []) {
   return chromium.launch({ channel: "chrome", args });
@@ -85,6 +89,8 @@ export async function recordedPage(browser, outDir, name, viewport = DESKTOP, co
   await context.addInitScript(hideMarkerBackdrops);
   await context.addInitScript(ripple, dot(60, color));
   const page = await context.newPage();
+  started.set(page, Date.now());
+  cues.set(page, []);
   page.setDefaultTimeout(25000);
   page.on("pageerror", (e) => consoleErrors.push(`[${name}] ${String(e).slice(0, 300)}`));
   page.on("console", (m) => m.type() === "error" && consoleErrors.push(`[${name}] ${m.text().slice(0, 300)}`));
@@ -98,8 +104,9 @@ export async function plainPage(browser, viewport = DESKTOP) {
   return page;
 }
 
-/** Shows a caption bar at the bottom of the page. */
+/** Shows a caption bar at the bottom of the page, spoken too with `--voice`, for at least as long as the speech. */
 export async function say(page, text, ms = 2200) {
+  const voice = speech(text);
   await page
     .evaluate((t) => {
       let el = document.getElementById("__caption");
@@ -115,7 +122,8 @@ export async function say(page, text, ms = 2200) {
       el.textContent = t;
     }, text)
     .catch(() => {});
-  await page.waitForTimeout(ms);
+  if (voice) cues.get(page)?.push({ file: voice.file, at: (Date.now() - started.get(page)) / 1000 });
+  await page.waitForTimeout(voice ? Math.max(ms, voice.ms + 450) : ms);
 }
 
 /** Puts the video's tap dot on a locator for a still. Dispose the result to remove it. */
@@ -160,9 +168,13 @@ export function encoder(codec = "av1") {
 /** Closes the recording and saves it as `<outDir>/<name>.mp4`, in `codec` (see CODECS; AV1 by default). */
 export async function finishVideo(page, outDir, name, { codec } = {}) {
   const video = page.video();
+  const spoken = cues.get(page) ?? [];
   await page.context().close();
-  const args = ["-loglevel", "error", "-y", "-i", await video.path(), ...encoder(codec), path.join(outDir, `${name}.mp4`)];
+  const mix = spoken.length ? voiceMix(spoken, 1) : null;
+  const audio = mix ? [...mix.inputs, "-filter_complex", mix.filter, "-map", "0:v", "-map", "[voice]", ...AUDIO, "-shortest"] : [];
+  const args = ["-loglevel", "error", "-y", "-i", await video.path(), ...audio, ...encoder(codec), path.join(outDir, `${name}.mp4`)];
   const r = spawnSync("ffmpeg", args, { encoding: "utf8" });
   if (r.status !== 0) throw new Error(`ffmpeg failed: ${r.stderr.slice(-400)}`);
   fs.rmSync(path.join(outDir, name), { recursive: true, force: true });
+  reportMisses();
 }
