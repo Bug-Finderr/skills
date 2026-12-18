@@ -4,7 +4,8 @@ My agent skills for Claude Code and Codex. They encode how I work. Take them as 
 
 | Skill | What it does |
 |---|---|
-| [`raise-pr`](skills/raise-pr/SKILL.md) | Takes a finished change from proof to merge: tests, independent AI reviews, plain-language PR text, optional demo videos, and review comments worked until none are open. |
+| [`raise-pr`](skills/raise-pr/SKILL.md) | Takes a finished change from proof to merge: tests, independent AI reviews, plain-language PR text, before and after stills, and review comments worked until none are open. |
+| [`make-video`](skills/make-video/SKILL.md) | Makes videos of anything in a browser: captioned app flows, walkthroughs that show several people's screens at once, and explainers or slides built as a page, for PRs, demos or how-tos. |
 | [`ui-pass`](skills/ui-pass/SKILL.md) | Guides any UI work, from one screen to a full polish pass with the user in the loop: my taste, the known traps, and checks at phone and laptop width. |
 | [`codex-usage`](skills/codex-usage/SKILL.md) | Drives the OpenAI Codex CLI from another agent for second opinions, reviews, image and document work, and covers its traps. |
 | [`worktree-ready`](skills/worktree-ready/SKILL.md) | Gets a fresh git worktree ready to work in: ignored local files, dependencies, generated types, a free dev port and a typecheck. |
@@ -17,7 +18,7 @@ Choose one install route per host to avoid duplicates.
 
 ### Codex from a local clone
 
-Link the `skills/ui-pass`, `skills/raise-pr` and `skills/worktree-ready` folders into `~/.agents/skills/`, then start a fresh session.
+Link the `skills/ui-pass`, `skills/raise-pr`, `skills/make-video` and `skills/worktree-ready` folders into `~/.agents/skills/`, then start a fresh session.
 
 ### Claude Code (plugin, gets updates)
 
@@ -54,8 +55,8 @@ This route has no update notices. Run `npx skills@latest update -g` now and then
 
 ## Requirements
 
-- `raise-pr`: the GitHub CLI (`gh`) with the [gh-pr-review](https://github.com/agynio/gh-pr-review) extension, and the [Codex CLI](https://github.com/openai/codex) for the second review.
-- `raise-pr` videos: Node, Google Chrome, `playwright-core` 1.64 or newer in bun's cache (`bun add -g playwright-core`), Playwright's ffmpeg (`npx playwright-core install ffmpeg`), ffmpeg with ffprobe and SVT-AV1 on PATH (`winget install Gyan.FFmpeg`), and `oxipng` for stills.
+- `raise-pr`: the GitHub CLI (`gh`) with the [gh-pr-review](https://github.com/agynio/gh-pr-review) extension and the [Codex CLI](https://github.com/openai/codex) for the second review; for stills, make-video's requirements plus ImageMagick 7 and `oxipng`.
+- `make-video`: Node, Google Chrome, `playwright-core` 1.64 or newer in bun's cache (`bun add -g playwright-core`), Playwright's ffmpeg (`npx playwright-core install ffmpeg`), ffmpeg with ffprobe and SVT-AV1 on PATH (`winget install Gyan.FFmpeg`), and uv for the optional voice.
 - `codex-usage`: the Codex CLI.
 - `worktree-ready`: Bun and Git.
 - `ui-pass`: Node, Google Chrome, `playwright` and `@axe-core/playwright` installed in the project, ImageMagick 7, ffmpeg with ffprobe, Playwright's video encoder (`npx playwright install ffmpeg`), an OpenRouter key and the Codex CLI for the two judges, and the modern-web-guidance plugin (`/plugin marketplace add GoogleChrome/modern-web-guidance`, then `/plugin install modern-web-guidance@googlechrome`).

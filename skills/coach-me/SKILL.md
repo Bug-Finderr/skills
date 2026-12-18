@@ -1,6 +1,6 @@
 ---
 name: coach-me
-description: Coaches how the user writes from what they sent to Claude Code, Codex and, when connected, Slack - the few habits that cost readers most, each shown with their own quotes and a rewrite. Pass a number of days to change the window and a claude.ai export to include those chats, or paste a draft to have it coached.
+description: Coaches the user's writing from what they sent to Claude Code, Codex and Slack, with their own quotes and rewrites. Takes a number of days, a claude.ai export, or a draft to coach.
 disable-model-invocation: true
 argument-hint: "[days] [claude.ai export] | draft"
 ---
