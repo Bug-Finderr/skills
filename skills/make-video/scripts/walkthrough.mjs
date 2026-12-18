@@ -276,7 +276,7 @@ export async function compose(outDir, cards, out, { theme = "dark", codec } = {}
   // With voice on, every part gets a sound track, silent where nobody speaks, so the parts join without re-encoding.
   const voiced = Boolean(VOICE);
   for (const s of scenes)
-    if (voiced && s.voice !== VOICE) throw new Error(`Re-record scene ${s.name} with --voice ${VOICE}; it was recorded with ${s.voice ?? "no voice"}.`);
+    if (voiced && s.voice !== VOICE) throw new Error(`Re-record scene ${s.name} with --voice ${VOICE}, or compose with --no-voice; it was recorded with ${s.voice ?? "no voice"}.`);
   const silence = voiced ? ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"] : [];
   const sound = (map) => (voiced ? ["-map", map, ...AUDIO, "-shortest"] : []);
 
