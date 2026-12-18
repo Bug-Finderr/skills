@@ -1,4 +1,4 @@
-// Starter for a walkthrough video: one flow that several people share, a scene per step. Copy it next to your
+// Starter for a walkthrough video: one action seen from two screens. Copy it next to your
 // outputs and run with Node, not Bun: `node walkthrough.mjs` for the dark AV1 video, `--light` for the light one, `--codec <name>` for another format in vlib's CODECS.
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -11,6 +11,11 @@ const { compose, press, ring, say, scene, unring } = await import(pathToFileURL(
 const OUT = path.dirname(fileURLToPath(import.meta.url));
 const theme = process.argv.includes("--light") ? "light" : "dark";
 const codec = codecArg();
+const { prepare } = await import(pathToFileURL(`${SCRIPTS}/voice.mjs`).href);
+const opening = "This buyer is waiting for the counter to open.";
+const start = "Watch their phone as I start my shift.";
+const result = "They can order now, without refreshing the page.";
+await prepare([opening, start, result]);
 const browser = await launch();
 
 // Sign each person in once, outside the recording, the way the project's seed or docs say.
@@ -34,27 +39,27 @@ await scene(
   ],
   async ({ staff, buyer }) => {
     await Promise.all([staff.goto(`${BASE}/staff`), buyer.goto(`${BASE}/orders`)]);
-    await Promise.all([
-      say(staff, "Volunteers open <b>Staff → Counter</b>."),
-      say(buyer, "Buyers see whether anyone is there: <b>Counter closed now</b>."),
-    ]);
     await ring(buyer, buyer.getByText("Counter closed now"));
-    await say(staff, "The volunteer arrives and taps <b>Start shift</b>.", 1600);
+    await Promise.all([
+      say(staff, "Staff → <b>Counter</b>", { narration: opening }),
+      say(buyer, "<b>Counter closed now</b>", { narration: null }),
+    ]);
     await unring(buyer);
-    await press(staff, staff.getByRole("button", { name: "Start shift" }));
-    await say(buyer, "The buyer's page turns to <b>Counter open now</b> by itself.", 3000);
+    await Promise.all([
+      say(staff, "Tap <b>Start shift</b>", { narration: start }),
+      say(buyer, "Watch the <b>counter status</b>", { narration: null }),
+      press(staff, staff.getByRole("button", { name: "Start shift" })),
+    ]);
+    await buyer.getByText("Counter open now").waitFor();
+    await say(buyer, "<b>Counter open now</b>", { narration: result, ms: 3000 });
   },
 );
+await browser.close();
 
 const seconds = await compose(
   OUT,
-  {
-    intro: ["The counter", "How staff and buyers use it, step by step"],
-    "1-open": ["Opening the counter", "Start shift when you arrive, End shift when you leave"],
-    end: ["That's all", "Questions? Ask the tech team"],
-  },
+  { "1-open": null },
   path.join(OUT, `walkthrough-${theme}.mp4`),
-  { theme, codec },
+  { theme, codec, subtitles: true },
 );
-await browser.close();
 console.log(`walkthrough-${theme}.mp4, ${seconds}s`);

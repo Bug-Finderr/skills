@@ -5,7 +5,7 @@ My agent skills for Claude Code and Codex. They encode how I work. Take them as 
 | Skill | What it does |
 |---|---|
 | [`raise-pr`](skills/raise-pr/SKILL.md) | Takes a finished change from proof to merge: tests, independent AI reviews, plain-language PR text, before and after stills, and review comments worked until none are open. |
-| [`make-video`](skills/make-video/SKILL.md) | Makes videos of anything in a browser: captioned app flows, walkthroughs that show several people's screens at once, and explainers or slides built as a page, for PRs, demos or how-tos. |
+| [`make-video`](skills/make-video/SKILL.md) | Creates and revises demos, walkthroughs, explainers and screen recordings. Optional browser tools support multiple roles, separate narration and screen text, and timed subtitles. |
 | [`ui-pass`](skills/ui-pass/SKILL.md) | Guides any UI work, from one screen to a full polish pass with the user in the loop: my taste, the known traps, and checks at phone and laptop width. |
 | [`codex-usage`](skills/codex-usage/SKILL.md) | Drives the OpenAI Codex CLI from another agent for second opinions, reviews, image and document work, and covers its traps. |
 | [`worktree-ready`](skills/worktree-ready/SKILL.md) | Gets a fresh git worktree ready to work in: ignored local files, dependencies, generated types, a free dev port and a typecheck. |

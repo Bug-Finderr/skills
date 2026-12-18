@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { AUDIO, reportMisses, speech, voiceMix } from "./voice.mjs";
+import { AUDIO, cue, reportMisses, voiceMix, writeSrt } from "./voice.mjs";
 
 const CACHE = path.join(os.homedir(), ".bun/install/cache");
 // bun keeps several playwright-core versions; take the newest.
@@ -80,6 +80,7 @@ export function launch(args = []) {
 /** A page whose context records a video into `<outDir>/<name>/` until `finishVideo`. */
 export async function recordedPage(browser, outDir, name, viewport = DESKTOP, color = TAP_COLOR) {
   const dir = path.join(outDir, name);
+  if (fs.existsSync(path.join(dir, "take.json"))) throw new Error(`Saved take in ${dir}. Choose a fresh name.`);
   fs.rmSync(dir, { recursive: true, force: true });
   const context = await browser.newContext({
     ...device(viewport),
@@ -88,7 +89,7 @@ export async function recordedPage(browser, outDir, name, viewport = DESKTOP, co
   await context.addInitScript(hideMarkerBackdrops);
   await context.addInitScript(ripple, dot(60, color));
   const page = await context.newPage();
-  takes.set(page, { start: Date.now(), cues: [] });
+  takes.set(page, { start: Date.now(), cues: [], labels: [] });
   page.setDefaultTimeout(25000);
   page.on("pageerror", (e) => consoleErrors.push(`[${name}] ${String(e).slice(0, 300)}`));
   page.on("console", (m) => m.type() === "error" && consoleErrors.push(`[${name}] ${m.text().slice(0, 300)}`));
@@ -102,9 +103,9 @@ export async function plainPage(browser, viewport = DESKTOP) {
   return page;
 }
 
-/** Shows a caption bar at the bottom of the page, spoken too with `--voice`, for at least as long as the speech. */
-export async function say(page, text, ms = 2200) {
-  const voice = speech(text);
+/** Show a caption with a numeric hold or { narration, ms, pause }. */
+export async function say(page, text, timing) {
+  const { voice, hold } = cue(text, timing, 2200, 800);
   await page
     .evaluate((t) => {
       let el = document.getElementById("__caption");
@@ -121,9 +122,13 @@ export async function say(page, text, ms = 2200) {
     }, text)
     .catch(() => {});
   const take = takes.get(page);
-  if (voice && take) take.cues.push({ file: voice.file, at: (Date.now() - take.start) / 1000 });
+  if (take) {
+    const at = (Date.now() - take.start) / 1000;
+    take.labels.push({ text, at, ms: hold });
+    if (voice) take.cues.push({ ...voice, at });
+  }
   // The video starts about 0.4 s after the page opens, so speech lands that late; the hold covers it.
-  await page.waitForTimeout(voice ? Math.max(ms, voice.ms + 800) : ms);
+  await page.waitForTimeout(hold);
 }
 
 /** Puts the video's tap dot on a locator for a still. Dispose the result to remove it. */
@@ -166,7 +171,7 @@ export function encoder(codec = "av1") {
 }
 
 /** Closes the recording and saves it as `<outDir>/<name>.mp4`, in `codec` (see CODECS; AV1 by default). */
-export async function finishVideo(page, outDir, name, { codec } = {}) {
+export async function finishVideo(page, outDir, name, { codec, subtitles = false, keepSource = false } = {}) {
   const video = page.video();
   const spoken = takes.get(page)?.cues ?? [];
   await page.context().close();
@@ -175,6 +180,16 @@ export async function finishVideo(page, outDir, name, { codec } = {}) {
   const args = ["-loglevel", "error", "-y", "-i", await video.path(), ...audio, ...encoder(codec), path.join(outDir, `${name}.mp4`)];
   const r = spawnSync("ffmpeg", args, { encoding: "utf8" });
   if (r.status !== 0) throw new Error(`ffmpeg failed: ${r.stderr.slice(-400)}`);
-  fs.rmSync(path.join(outDir, name), { recursive: true, force: true });
+  if (subtitles && spoken.length) writeSrt(path.join(outDir, `${name}.srt`), spoken);
+  const dir = path.join(outDir, name);
+  if (keepSource) {
+    const cues = spoken.map((cue, i) => {
+      const file = `voice-${i}.wav`;
+      fs.copyFileSync(cue.file, path.join(dir, file));
+      return { ...cue, file };
+    });
+    const take = { video: path.basename(await video.path()), labels: takes.get(page).labels, cues };
+    fs.writeFileSync(path.join(dir, "take.json"), JSON.stringify(take, null, 2));
+  } else fs.rmSync(dir, { recursive: true, force: true });
   reportMisses();
 }
