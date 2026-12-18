@@ -1,43 +1,40 @@
 ---
 name: make-video
-description: Use when asked for a video of anything that shows in a browser, such as an app or site flow, a demo clip, screen recording, walkthrough, how-to or PR video, or an explainer, slides or animated chart made as a page for the video; also for a still that marks where to tap, even if they only say "record it", "make a video", "show how it works" or "demo clip".
+description: Use for any video or screen recording (an app flow, demo, walkthrough, how-to, explainer or slides) or a still marking where to tap, even if they only say "record it" or "make a video".
 ---
 
 # Videos
 
 Project rules win where they differ from this.
-
-Everything here records a page in Chrome. A video of something that isn't already a page (an explainer, slides, a chart that builds up) is first built as a local HTML page, then recorded like any other.
+- The scripts record a page in Chrome; edit or extend them freely for other needs, such as desktop apps, the terminal or audio.
+- Anything that isn't a page yet (an explainer, slides, a chart) is built as a local HTML page first.
 
 ## One flow
-`scripts/vlib.mjs` with Node; start from `scripts/example-flow.mjs`.
-- It marks every pointer action and tap in magenta by itself; pass another CSS colour to `recordedPage` and `mark` when the app uses magenta.
-- Every input action, key presses included, adds 0.8 s.
-- Phone flows record at `PHONE` and use `tap()`.
-- For our own apps, record local dev with seeded accounts, signed in the way the seed file or project docs say, and keep setup outside the recording.
-- One caption per step.
-- Keep a flow 20 to 60 s.
-- Encode AV1 unless asked for another `--codec`.
-- Keep a video for a PR under 10 MB.
+`scripts/vlib.mjs` with Node, starting from `scripts/example-flow.mjs`.
+- Taps and pointer actions show in magenta; pass another colour to `recordedPage` and `mark` when the app uses magenta.
+- Each input action adds 0.8 s.
+- Phone flows use `PHONE` and `tap()`.
+- Record our own apps on local dev with seeded accounts, with setup kept off camera.
+- One caption per step, 20 to 60 s in all.
+- AV1 unless asked for another `--codec`; PR videos stay under 10 MB.
 - Undo test data.
-- Re-record when a step or layout changes, not for a copy edit.
-- A still that shows where to tap or click marks the spot with `mark(page, locator)` and says so in its label; dispose the mark after the shot.
+- Re-record for a changed step or layout, not a copy edit.
+- A still marking where to tap uses `mark(page, locator)`, says so in its label, and disposes the mark after the shot.
 
 ## Walkthroughs
-For a flow several people share (staff and participants, a buyer and a vendor), or a how-to: `scripts/walkthrough.mjs`, starting from `scripts/example-walkthrough.mjs`.
-- Before recording, list each audience's steps in real-world order from the source, not memory, plus the refusals and errors that audience will actually hit; each becomes a scene or a beat in one.
-- One video per audience, under about 4 minutes; a later audience's video covers only what it adds.
-- One scene per step, with a screen per person recording at once (`scene`). Label each screen by role, never by account.
-- Give each scene the storage states the one before returned: a sign-in that rotates its token signs an older state out.
-- Size each screen with `viewport` (`PHONE` by default, `DESKTOP` for a laptop) so the nav and what changes are in view, and scroll to what matters.
-- Pitch captions at the audience, in their words when they sent notes: one short line per beat (`say`), a longer `ms` for two lines, and no caption for what the screen already says.
-- Each caption names the exact path and button in `<b>` ("<b>Staff → People</b>", "<b>Start shift</b>") and what it changes on the other screens.
-- Before every tap, `press` rings the control with an arrow and waits; `ring` points at what changed on another screen.
-- Caption a step before its result shows, and only once its screen shows real content, not a skeleton.
-- Scroll first, then caption.
+For a flow several people share, or a how-to: `scripts/walkthrough.mjs`, starting from `scripts/example-walkthrough.mjs`.
+- First list each audience's steps in real order from the source, plus the refusals and errors they will hit; each becomes a scene or a beat.
+- One video per audience, under 4 minutes; a later one covers only what it adds.
+- One scene per step, with one screen per person (`scene`), labelled by role, never by account.
+- Pass each scene the storage states the one before returned: a sign-in that rotates its token signs older states out.
+- Size screens with `viewport` (`PHONE` by default, `DESKTOP` for a laptop) so the nav and what changes are in view.
+- Captions (`say`) are one short line per beat in the audience's words, a longer `ms` for two lines, and none for what the screen already says.
+- Each caption names the exact path and button in `<b>` and what it changes on the other screens.
+- `press` rings a control before tapping it; `ring` points at what changed on another screen.
+- Scroll first, then caption a step before its result shows, once real content is on screen.
 - Never ring a control the caption says isn't used.
-- A QR or camera step scans the real QR through `cameraBrowser`, never a typed fallback, unless the fallback is the case shown.
-- Each scene makes its own test data in the state the one before left, with names no other scene uses, so a changed or new step re-records only its scene and `compose` rejoins it with the kept ones.
+- A QR or camera step scans the real QR through `cameraBrowser`, unless a typed fallback is the case shown.
+- Each scene makes its own uniquely named test data, so a changed step re-records only its scene and `compose` rejoins it.
 
 ## Check
-Check each video, or each scene's `parts/<scene>.mp4`, with `scripts/sheet.mjs`, and watch a walkthrough once in full before sending it.
+Check each video, or each `parts/<scene>.mp4`, with `scripts/sheet.mjs`, and watch a walkthrough once in full before sending it.

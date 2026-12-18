@@ -1,6 +1,6 @@
 ---
 name: worktree-ready
-description: Use right after a git worktree is created, by an agent, an app or by hand, or when a worktree is missing env files, local rules, dependencies or generated types, even if the user only says "set up the worktree" or "new worktree".
+description: Use right after any git worktree is created, or when one is missing env files, local rules, dependencies or generated types.
 ---
 
 # Get a worktree ready

@@ -1,6 +1,6 @@
 ---
 name: raise-pr
-description: You MUST use this, without being asked, as soon as a task that changed a repo is finished and verified, unless the project's rules limit PRs; it replaces other branch-finishing skills. Also use when opening or updating a pull request, reviewing a branch before merge, writing PR text, handling review or bot comments, merging, or when the user asks for before and after screenshots, even if they only say "pr", "push", "open the PR", "review this", "finish", "ship", "merge", "release when done", "resolve comments" or "update the PR".
+description: You MUST use this, unasked, once a repo change is finished and verified, unless project rules limit PRs. Also use to open, update, review or merge a PR, write PR text, handle review comments or take before and after stills, even if they only say "push", "ship", "finish" or "merge".
 ---
 
 # Raise a PR
