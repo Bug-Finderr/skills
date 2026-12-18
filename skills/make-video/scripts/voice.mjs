@@ -20,7 +20,7 @@ export async function prepare(texts) {
   const todo = [...new Set(texts)].filter((text) => !fs.existsSync(fileOf(text)));
   const run = (text) =>
     new Promise((done, fail) =>
-      spawn("uvx", args(text, fileOf(text)), { stdio: "ignore" }).on("exit", (code) => (code ? fail(new Error(`ptts failed on: ${text}`)) : done())),
+      spawn("uvx", args(text, fileOf(text)), { stdio: "ignore" }).on("exit", (code) => (code !== 0 ? fail(new Error(`ptts failed on: ${text}`)) : done())),
     );
   while (todo.length) await Promise.all(todo.splice(0, 6).map(run));
 }
