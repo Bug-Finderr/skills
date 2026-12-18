@@ -1,5 +1,4 @@
-// Optional narration with Phonon (free, local, CPU): on when MAKE_VIDEO_VOICE or `--voice <Name>` names a voice, off with `--no-voice`.
-// Lines are cached by voice and text.
+// Optional caption narration with Phonon.
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -9,6 +8,7 @@ import path from "node:path";
 const i = process.argv.indexOf("--voice");
 export const VOICE = process.argv.includes("--no-voice") ? null : i < 0 ? process.env.MAKE_VIDEO_VOICE || null : process.argv[i + 1];
 const CACHE = path.join(os.homedir(), ".cache", "make-video-voice", VOICE ?? "");
+if (VOICE) fs.mkdirSync(CACHE, { recursive: true });
 const plain = (text) => text.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 const fileOf = (text) => path.join(CACHE, `${createHash("sha1").update(plain(text)).digest("hex").slice(0, 16)}.wav`);
 const args = (text, file) => ["ptts", "--lang", "en", "--quant", "q8", "--voice", VOICE, plain(text), "-o", file];
@@ -17,7 +17,6 @@ let misses = 0;
 /** Voices `texts` ahead of recording, 6 at a time, so no caption waits on speech mid-take. */
 export async function prepare(texts) {
   if (!VOICE) return;
-  fs.mkdirSync(CACHE, { recursive: true });
   const todo = [...new Set(texts)].filter((text) => !fs.existsSync(fileOf(text)));
   const run = (text) =>
     new Promise((done, fail) =>
@@ -31,7 +30,6 @@ export function speech(text) {
   if (!VOICE) return null;
   const file = fileOf(text);
   if (!fs.existsSync(file)) {
-    fs.mkdirSync(CACHE, { recursive: true });
     const r = spawnSync("uvx", args(text, file), { encoding: "utf8" });
     if (r.status !== 0) throw new Error(`ptts failed: ${r.error ?? r.stderr.slice(-400)}`);
     misses++;

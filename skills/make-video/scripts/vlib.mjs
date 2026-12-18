@@ -70,9 +70,8 @@ function ripple(look) {
 }
 
 export const consoleErrors = [];
-// When each recording started and the speech placed on it, for `--voice`.
-const started = new WeakMap();
-const cues = new WeakMap();
+// Each recording's start time and the speech placed on it, for `--voice`.
+const takes = new WeakMap();
 
 export function launch(args = []) {
   return chromium.launch({ channel: "chrome", args });
@@ -89,8 +88,7 @@ export async function recordedPage(browser, outDir, name, viewport = DESKTOP, co
   await context.addInitScript(hideMarkerBackdrops);
   await context.addInitScript(ripple, dot(60, color));
   const page = await context.newPage();
-  started.set(page, Date.now());
-  cues.set(page, []);
+  takes.set(page, { start: Date.now(), cues: [] });
   page.setDefaultTimeout(25000);
   page.on("pageerror", (e) => consoleErrors.push(`[${name}] ${String(e).slice(0, 300)}`));
   page.on("console", (m) => m.type() === "error" && consoleErrors.push(`[${name}] ${m.text().slice(0, 300)}`));
@@ -122,7 +120,8 @@ export async function say(page, text, ms = 2200) {
       el.textContent = t;
     }, text)
     .catch(() => {});
-  if (voice) cues.get(page)?.push({ file: voice.file, at: (Date.now() - started.get(page)) / 1000 });
+  const take = takes.get(page);
+  if (voice && take) take.cues.push({ file: voice.file, at: (Date.now() - take.start) / 1000 });
   await page.waitForTimeout(voice ? Math.max(ms, voice.ms + 450) : ms);
 }
 
@@ -168,7 +167,7 @@ export function encoder(codec = "av1") {
 /** Closes the recording and saves it as `<outDir>/<name>.mp4`, in `codec` (see CODECS; AV1 by default). */
 export async function finishVideo(page, outDir, name, { codec } = {}) {
   const video = page.video();
-  const spoken = cues.get(page) ?? [];
+  const spoken = takes.get(page).cues;
   await page.context().close();
   const mix = spoken.length ? voiceMix(spoken, 1) : null;
   const audio = mix ? [...mix.inputs, "-filter_complex", mix.filter, "-map", "0:v", "-map", "[voice]", ...AUDIO, "-shortest"] : [];

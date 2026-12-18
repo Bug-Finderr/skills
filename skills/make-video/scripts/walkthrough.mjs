@@ -99,7 +99,7 @@ let log = [];
 let quietAt = 0;
 const acted = (page, caption) => log.push({ key: screenOf.get(page), at: Date.now(), ...caption });
 
-/** Captions `html` under this page's screen for `ms`; `<b>` sets the words to look at in bold. */
+/** Captions `html` under this page's screen for `ms`, or as long as its speech once any other screen's speech ends; `<b>` sets the words to look at in bold. */
 export async function say(page, html, ms = 2600) {
   const voice = speech(html);
   if (voice) {
@@ -174,7 +174,7 @@ export async function scene(browser, outDir, name, people, run) {
     path.join(dir, "scene.json"),
     JSON.stringify(
       {
-        voice: VOICE ?? undefined,
+        voice: VOICE,
         columns,
         moments: log.map(({ key, at }) => ({ key, before: before(at) })),
         captions: log
@@ -183,7 +183,7 @@ export async function scene(browser, outDir, name, people, run) {
             // The scene keeps its own copy of each line, so a later `compose` does not depend on the cache.
             const kept = voice && path.join(dir, `voice-${j}.wav`);
             if (kept) fs.copyFileSync(voice, kept);
-            return { key, html, voice: kept || undefined, before: before(at), seconds: ms / 1000 };
+            return { key, html, voice: kept, before: before(at), seconds: ms / 1000 };
           }),
       },
       null,
@@ -273,7 +273,7 @@ export async function compose(outDir, cards, out, { theme = "dark", codec } = {}
     .filter((name) => name !== "intro" && name !== "end")
     .map((name) => ({ name, ...JSON.parse(fs.readFileSync(path.join(outDir, name, "scene.json"), "utf8")) }));
   const t = THEMES[theme];
-  // With any spoken caption every part gets a sound track, silent where nobody speaks, so the parts still join losslessly.
+  // With voice on, every part gets a sound track, silent where nobody speaks, so the parts join without re-encoding.
   const voiced = Boolean(VOICE);
   for (const s of scenes)
     if (voiced && s.voice !== VOICE) throw new Error(`Re-record scene ${s.name} with --voice ${VOICE}; it was recorded with ${s.voice ?? "no voice"}.`);
@@ -379,9 +379,10 @@ export async function compose(outDir, cards, out, { theme = "dark", codec } = {}
     const file = path.join(parts, `${name}.mp4`);
     const spoken = timed.filter((c) => voiced && c.voice).map((c) => ({ file: c.voice, at: c.from }));
     const mix = spoken.length ? voiceMix(spoken, input) : null;
-    if (mix) inputs.push(...mix.inputs);
-    else inputs.push(...silence);
-    if (mix) filters.push(mix.filter);
+    if (mix) {
+      inputs.push(...mix.inputs);
+      filters.push(mix.filter);
+    } else inputs.push(...silence);
     encode([...inputs, "-filter_complex", filters.join(";"), "-map", `[${last}]`, ...sound(mix ? "[voice]" : `${input}:a`)], file);
     return file;
   }

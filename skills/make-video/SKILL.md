@@ -1,12 +1,12 @@
 ---
 name: make-video
-description: Use for any video or screen recording (an app flow, demo, walkthrough, how-to, explainer or slides) or a still marking where to tap, even if they only say "record it" or "make a video".
+description: Use for any video or screen recording (an app flow, demo, walkthrough, how-to, explainer or slides) or a still marking where to tap, even if they only say "record it".
 ---
 
 # Videos
 
 Project rules win where they differ from this.
-- The scripts record a page in Chrome; edit or extend them freely for other needs, such as desktop apps, the terminal or audio.
+- The scripts record a page in Chrome; extend them for anything else, such as desktop apps or the terminal.
 - An explainer, slides or a chart is built as a local HTML page first.
 
 ## One flow
@@ -16,7 +16,8 @@ Project rules win where they differ from this.
 - Phone flows use `PHONE` and `tap()`.
 - Record our own apps on local dev with seeded accounts, with setup kept off camera.
 - One caption per step, 20 to 60 s in all.
-- AV1 unless asked for another `--codec`; PR videos stay under 10 MB.
+- AV1 unless asked for another `--codec`.
+- PR videos stay under 10 MB.
 - Undo test data.
 - Re-record for a changed step or layout, not a copy edit.
 - A still marking where to tap uses `mark(page, locator)`, says so in its label, and disposes the mark after the shot.
@@ -38,8 +39,9 @@ For a flow several people share, or a how-to: `scripts/walkthrough.mjs`, startin
 
 ## Voice
 - On when the `MAKE_VIDEO_VOICE` environment variable or `--voice <Name>` names a voice; `--no-voice` turns it off for one run.
-- Phonon (free, local, CPU) speaks each caption, which stays up as long as its speech; `uvx ptts --lang en --list-voices` lists voices.
-- Pass every caption to `prepare` from `scripts/voice.mjs` before recording; a line voiced mid-take leaves a pause, and the run says so.
+- Phonon speaks each caption, which stays up as long as its speech.
+- `uvx ptts --lang en --list-voices` lists voices.
+- Pass every caption to `prepare` from `scripts/voice.mjs` before recording; a line voiced mid-take leaves a pause.
 - Write voiced captions to be heard: words, not symbols.
 
 ## Check

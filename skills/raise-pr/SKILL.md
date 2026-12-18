@@ -1,6 +1,6 @@
 ---
 name: raise-pr
-description: You MUST use this, unasked, once a repo change is finished and verified, unless project rules limit PRs. Also use to open, update, review or merge a PR, write PR text, handle review comments or take before and after stills, even if they only say "push", "ship", "finish" or "merge".
+description: You MUST use this, unasked, once a repo change is finished and verified, unless project rules limit PRs; it replaces other branch-finishing skills. Also use to open, update, review or merge a PR, write PR text, handle review comments or take before and after stills, even if they only say "push", "ship", "finish" or "merge".
 ---
 
 # Raise a PR
@@ -30,8 +30,8 @@ For a reader new to the codebase. Title says the effect; open with what breaks w
 ## Visuals (user-facing changes only)
 - A changed look gets before and after stills: base against branch, same data, phone and laptop width, labelled and cropped to the change.
 - Take each still with `page.screenshot` right after a named step of one make-video flow script run on both, never a video frame picked by time; join each pair with `magick +append` and shrink it with `oxipng -o 4 --strip safe`.
-- A still that shows where to tap or click marks the spot the way the make-video skill says.
-- Add a video only for a new or changed flow (steps, timing, motion), made with the make-video skill.
+- A still that shows where to tap or click marks the spot as make-video says.
+- Add a video only for a new or changed flow (steps, timing, motion), made with make-video.
 - To attach, put `![](./file)` in the body file; `gh pr edit <n> --body-file body.md --attach file` uploads it and swaps in the link. Repeat `--attach` per file.
 - Later edits start from the live body (`gh pr view <n> --json body -q .body > body.md`) and attach only new files.
 

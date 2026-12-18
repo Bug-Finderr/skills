@@ -1,6 +1,6 @@
 ---
 name: ui-pass
-description: You MUST use this before building or reviewing any web UI, UX, motion, art or copy, even one component, label or HTML report. Also use to run a polish or redesign pass across many screens.
+description: You MUST use this before building or reviewing any web UI, UX, motion, art or copy, even one component, label, artifact or HTML report. Also use to run a polish or redesign pass across many screens.
 ---
 
 # UI pass
