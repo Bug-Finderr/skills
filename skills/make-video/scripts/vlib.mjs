@@ -1,4 +1,4 @@
-// Helpers for captioned PR flow videos. Run flow scripts with Node, not Bun.
+// Helpers for captioned browser videos. Run flow scripts with Node, not Bun.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";

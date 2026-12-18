@@ -1,6 +1,6 @@
 ---
 name: make-video
-description: Use when asked for a video of anything that shows in a browser: an app or site flow, a demo clip, screen recording, walkthrough, how-to or PR video, or an explainer, slides or animated chart made as a page for the video; also for a still that marks where to tap, even if they only say "record it", "make a video", "show how it works" or "demo clip".
+description: Use when asked for a video of anything that shows in a browser, such as an app or site flow, a demo clip, screen recording, walkthrough, how-to or PR video, or an explainer, slides or animated chart made as a page for the video; also for a still that marks where to tap, even if they only say "record it", "make a video", "show how it works" or "demo clip".
 ---
 
 # Videos
@@ -12,10 +12,15 @@ Everything here records a page in Chrome. A video of something that isn't alread
 ## One flow
 `scripts/vlib.mjs` with Node; start from `scripts/example-flow.mjs`.
 - It marks every pointer action and tap in magenta by itself; pass another CSS colour to `recordedPage` and `mark` when the app uses magenta.
-- Every input action, key presses included, adds 0.8 s; phone flows record at `PHONE` and use `tap()`.
+- Every input action, key presses included, adds 0.8 s.
+- Phone flows record at `PHONE` and use `tap()`.
 - For our own apps, record local dev with seeded accounts, signed in the way the seed file or project docs say, and keep setup outside the recording.
-- One caption per step, 20 to 60 s, AV1 unless asked for another `--codec`. Keep a video for a PR under 10 MB.
-- Undo test data. Re-record when a step or layout changes, not for a copy edit.
+- One caption per step.
+- Keep a flow 20 to 60 s.
+- Encode AV1 unless asked for another `--codec`.
+- Keep a video for a PR under 10 MB.
+- Undo test data.
+- Re-record when a step or layout changes, not for a copy edit.
 - A still that shows where to tap or click marks the spot with `mark(page, locator)` and says so in its label; dispose the mark after the shot.
 
 ## Walkthroughs
