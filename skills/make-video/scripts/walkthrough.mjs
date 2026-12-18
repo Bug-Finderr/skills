@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { encoder, isPhone, launch, PHONE } from "./vlib.mjs";
-import { AUDIO, reportMisses, speech, voiceMix } from "./voice.mjs";
+import { AUDIO, reportMisses, speech, VOICE, voiceMix } from "./voice.mjs";
 
 const THEMES = {
   dark: {
@@ -174,11 +174,17 @@ export async function scene(browser, outDir, name, people, run) {
     path.join(dir, "scene.json"),
     JSON.stringify(
       {
+        voice: VOICE ?? undefined,
         columns,
         moments: log.map(({ key, at }) => ({ key, before: before(at) })),
         captions: log
           .filter((entry) => entry.html)
-          .map(({ key, html, at, ms, voice }) => ({ key, html, voice, before: before(at), seconds: ms / 1000 })),
+          .map(({ key, html, at, ms, voice }, j) => {
+            // The scene keeps its own copy of each line, so a later `compose` does not depend on the cache.
+            const kept = voice && path.join(dir, `voice-${j}.wav`);
+            if (kept) fs.copyFileSync(voice, kept);
+            return { key, html, voice: kept || undefined, before: before(at), seconds: ms / 1000 };
+          }),
       },
       null,
       2,
@@ -268,7 +274,9 @@ export async function compose(outDir, cards, out, { theme = "dark", codec } = {}
     .map((name) => ({ name, ...JSON.parse(fs.readFileSync(path.join(outDir, name, "scene.json"), "utf8")) }));
   const t = THEMES[theme];
   // With any spoken caption every part gets a sound track, silent where nobody speaks, so the parts still join losslessly.
-  const voiced = scenes.some((s) => s.captions.some((c) => c.voice));
+  const voiced = Boolean(VOICE);
+  for (const s of scenes)
+    if (voiced && s.voice !== VOICE) throw new Error(`Re-record scene ${s.name} with --voice ${VOICE}; it was recorded with ${s.voice ?? "no voice"}.`);
   const silence = voiced ? ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"] : [];
   const sound = (map) => (voiced ? ["-map", map, ...AUDIO, "-shortest"] : []);
 
@@ -369,7 +377,7 @@ export async function compose(outDir, cards, out, { theme = "dark", codec } = {}
       input += 1;
     }
     const file = path.join(parts, `${name}.mp4`);
-    const spoken = timed.filter((c) => c.voice).map((c) => ({ file: c.voice, at: c.from }));
+    const spoken = timed.filter((c) => voiced && c.voice).map((c) => ({ file: c.voice, at: c.from }));
     const mix = spoken.length ? voiceMix(spoken, input) : null;
     if (mix) inputs.push(...mix.inputs);
     else inputs.push(...silence);

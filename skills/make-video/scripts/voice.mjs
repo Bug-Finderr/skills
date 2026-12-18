@@ -7,7 +7,7 @@ import path from "node:path";
 
 const i = process.argv.indexOf("--voice");
 export const VOICE = i < 0 ? null : process.argv[i + 1];
-const CACHE = path.join(os.tmpdir(), "make-video-voice", VOICE ?? "");
+const CACHE = path.join(os.homedir(), ".cache", "make-video-voice", VOICE ?? "");
 const plain = (text) => text.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 const fileOf = (text) => path.join(CACHE, `${createHash("sha1").update(plain(text)).digest("hex").slice(0, 16)}.wav`);
 const args = (text, file) => ["ptts", "--lang", "en", "--quant", "q8", "--voice", VOICE, plain(text), "-o", file];
@@ -32,7 +32,7 @@ export function speech(text) {
   if (!fs.existsSync(file)) {
     fs.mkdirSync(CACHE, { recursive: true });
     const r = spawnSync("uvx", args(text, file), { encoding: "utf8" });
-    if (r.status) throw new Error(`ptts failed: ${r.stderr.slice(-400)}`);
+    if (r.status !== 0) throw new Error(`ptts failed: ${r.error ?? r.stderr.slice(-400)}`);
     misses++;
   }
   const seconds = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" }).stdout;
