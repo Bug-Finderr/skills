@@ -70,7 +70,7 @@ function ripple(look) {
 }
 
 export const consoleErrors = [];
-// Each recording's start time and the speech placed on it, for `--voice`.
+// Each recording's start time and the speech placed on it, for voice.
 const takes = new WeakMap();
 
 export function launch(args = []) {
@@ -122,7 +122,8 @@ export async function say(page, text, ms = 2200) {
     .catch(() => {});
   const take = takes.get(page);
   if (voice && take) take.cues.push({ file: voice.file, at: (Date.now() - take.start) / 1000 });
-  await page.waitForTimeout(voice ? Math.max(ms, voice.ms + 450) : ms);
+  // The video starts about 0.4 s after the page opens, so speech lands that late; the hold covers it.
+  await page.waitForTimeout(voice ? Math.max(ms, voice.ms + 800) : ms);
 }
 
 /** Puts the video's tap dot on a locator for a still. Dispose the result to remove it. */
@@ -167,7 +168,7 @@ export function encoder(codec = "av1") {
 /** Closes the recording and saves it as `<outDir>/<name>.mp4`, in `codec` (see CODECS; AV1 by default). */
 export async function finishVideo(page, outDir, name, { codec } = {}) {
   const video = page.video();
-  const spoken = takes.get(page).cues;
+  const spoken = takes.get(page)?.cues ?? [];
   await page.context().close();
   const mix = spoken.length ? voiceMix(spoken, 1) : null;
   const audio = mix ? [...mix.inputs, "-filter_complex", mix.filter, "-map", "0:v", "-map", "[voice]", ...AUDIO, "-shortest"] : [];

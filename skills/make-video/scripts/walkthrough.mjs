@@ -255,7 +255,7 @@ function dimmed(columns, moments, length) {
         else spans.push([t, next]);
       }
     }
-    return spans.filter(([a, b]) => b - a > FADE * 2);
+    return spans.map(([a, b]) => [Math.max(0, a), b]).filter(([a, b]) => b - a > FADE * 2);
   });
 }
 
@@ -343,7 +343,7 @@ export async function compose(outDir, cards, out, { theme = "dark", codec } = {}
       filters.push(`[${input}:v]trim=start=${(lengths[i] - length).toFixed(2)},setpts=PTS-STARTPTS,fps=30,scale=${b.w}:${b.h},format=rgba[s${i}_0]`);
       spans[i].forEach(([from, to], j) => {
         filters.push(
-          `color=c=${t.dim}:s=${b.w}x${b.h}:r=30:d=${length.toFixed(2)},format=rgba,fade=t=in:st=${Math.max(0, from).toFixed(2)}:d=${FADE}:alpha=1,fade=t=out:st=${(to - FADE).toFixed(2)}:d=${FADE}:alpha=1[d${i}_${j}]`,
+          `color=c=${t.dim}:s=${b.w}x${b.h}:r=30:d=${length.toFixed(2)},format=rgba,fade=t=in:st=${from.toFixed(2)}:d=${FADE}:alpha=1,fade=t=out:st=${(to - FADE).toFixed(2)}:d=${FADE}:alpha=1[d${i}_${j}]`,
           `[s${i}_${j}][d${i}_${j}]overlay=shortest=1[s${i}_${j + 1}]`,
         );
       });
