@@ -314,7 +314,8 @@ export async function compose(outDir, cards, out, { theme = "dark", codec, subti
   async function screens({ name, columns, moments, captions }, offset) {
     const lengths = columns.map((column) => duration(column.file));
     // Pages load before the first beat; the scene starts a moment before it, not at the first blank frame.
-    const length = Math.min(...lengths, Math.max(...moments.map((moment) => moment.before)) + 1.2);
+    const first = Math.max(...moments.map((moment) => moment.before));
+    const length = Math.max(first, Math.min(...lengths, first + 1.2));
     const boxes = layout(columns);
     const frame = await still(
       boxes
@@ -338,8 +339,10 @@ export async function compose(outDir, cards, out, { theme = "dark", codec, subti
         clear: true,
       });
       inputs.push("-i", column.file, "-loop", "1", "-t", String(length), "-i", mask);
-      // Screens open one after another, so each clip drops its extra lead to line the screens up in time.
-      filters.push(`[${input}:v]trim=start=${(lengths[i] - length).toFixed(2)},setpts=PTS-STARTPTS,fps=30,scale=${b.w}:${b.h},format=rgba[s${i}_0]`);
+      // Align each screen to the common end. A late capture needs its first frame held until the video starts.
+      const lead = lengths[i] - length;
+      const align = lead < 0 ? `tpad=start_mode=clone:start_duration=${(-lead).toFixed(3)}` : `trim=start=${lead.toFixed(3)}`;
+      filters.push(`[${input}:v]${align},setpts=PTS-STARTPTS,fps=30,scale=${b.w}:${b.h},format=rgba[s${i}_0]`);
       spans[i].forEach(([from, to], j) => {
         filters.push(
           `color=c=${t.dim}:s=${b.w}x${b.h}:r=30:d=${length.toFixed(2)},format=rgba,fade=t=in:st=${from.toFixed(2)}:d=${FADE}:alpha=1,fade=t=out:st=${(to - FADE).toFixed(2)}:d=${FADE}:alpha=1[d${i}_${j}]`,
@@ -357,9 +360,7 @@ export async function compose(outDir, cards, out, { theme = "dark", codec, subti
     // again. One caption row under the tallest screen, so side-by-side captions line up.
     const captionY = boxes[0].y + Math.max(...boxes.map((box) => box.h)) + CAPTION.gap;
     let last = `bg${columns.length}`;
-    // Shift the whole timeline when capture starts late so the first two voices never overlap.
-    const origin = Math.max(length, ...captions.map((c) => c.before));
-    const timed = captions.map((c) => ({ ...c, from: origin - c.before })).sort((a, b) => a.from - b.from);
+    const timed = captions.map((c) => ({ ...c, from: length - c.before })).sort((a, b) => a.from - b.from);
     for (const [j, c] of timed.entries()) {
       if (!c.html) continue;
       const b = boxes[columns.findIndex((column) => column.key === c.key)];
