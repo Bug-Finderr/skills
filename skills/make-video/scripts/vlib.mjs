@@ -79,8 +79,8 @@ export function launch(args = []) {
 
 export function recordingDir(outDir, name) {
   const dir = path.join(outDir, name);
-  if (fs.existsSync(path.join(dir, "take.json"))) throw new Error(`Saved take in ${dir}. Choose a fresh name.`);
-  fs.rmSync(dir, { recursive: true, force: true });
+  if (!name || path.basename(name) !== name || name === "." || name === "..") throw new Error("Choose a single recording name.");
+  if (!fs.mkdirSync(dir, { recursive: true })) throw new Error(`Saved take or existing folder in ${dir}. Choose a fresh name.`);
   return dir;
 }
 
@@ -197,6 +197,9 @@ export async function finishVideo(page, outDir, name, { codec, subtitles = false
     });
     const take = { video: path.basename(raw), labels: takes.get(page).labels, cues };
     fs.writeFileSync(path.join(dir, "take.json"), JSON.stringify(take, null, 2));
-  } else fs.rmSync(dir, { recursive: true, force: true });
+  } else {
+    await video.delete();
+    if (!fs.readdirSync(dir).length) fs.rmdirSync(dir);
+  }
   reportMisses();
 }

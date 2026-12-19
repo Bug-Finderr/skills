@@ -30,13 +30,15 @@ Start with what this viewer should see, understand or do. The scripts are option
 
 - For one flow see `scripts/example-flow.mjs` and `scripts/vlib.mjs`. Phone flows use `PHONE` and `tap()`. Allow for the 0.8 s action marker. Choose a contrasting pointer colour. For a still, dispose the overlay from `mark(page, locator)` after the shot.
 - For simultaneous roles see `scripts/example-walkthrough.mjs` and `scripts/walkthrough.mjs`. Check real steps and failure states in the source. Label by role, set each viewport and pass storage state forward because sign-ins can rotate tokens. Give scenes distinct test data. Use `cameraBrowser` with the real QR for a scan.
-- Scroll and settle before pointing. Use `press` for the action or `ring` for its effect on another screen. Keep overlays clear of the result. In `compose`, omit `intro` or `end` and set a scene to `null` to skip its title card.
+- Scroll and settle before pointing. Use `press` for the action or `ring` for its effect on another screen. Keep overlays clear of the result.
+- In `compose`, omit `intro` or `end` and set a scene to `null` to skip its title card.
 - Call `await prepare(spokenLines)` from `scripts/voice.mjs` before capture. Both recorders support `say(page, label, { narration, ms, pause })`. The minimum hold and pause after speech are milliseconds. Omit narration in the options for a silent label. The older `say(page, label, ms)` reads the label when voice is on.
 - Pass `subtitles: true` to `finishVideo` or `compose` for an SRT. On a custom voiced timeline use `{ ...speech(line), at }` with `at` in seconds. Feed the same cues to `voiceMix(cues, first)` and `writeSrt(file, cues)`.
 
 ## Revisions and checks
 
-- Keep editable sources private. Use fresh output names. `finishVideo` with `keepSource: true` retains the captioned recording, timeline and voice clips. Walkthroughs retain per-role video and scene data.
+- Keep editable sources private. Both recorders require a fresh folder name for each take.
+- `finishVideo` with `keepSource: true` retains the captioned recording, timeline and voice clips. Walkthroughs retain per-role video and scene data.
 - For a local change replace only the affected range. Copy unchanged tracks and check the joins. `compose` re-encodes scenes. For exact preservation compare decoded frames outside the edit and audio packets with their timestamps. Disclose recompression beyond the cut.
 - Match the destination. For a GitHub README or PR use H.264 MP4 (`--codec h264`), AAC if voiced and under 10 MB. Verify the embed when publishing is requested. The helpers otherwise default to AV1.
 - Check gaps between spoken lines against the picture. `writeSrt` flags the longest gap between cues if it lasts at least three seconds. Keep pauses that let a result sink in. Trim routine waiting and typing, and let speech bridge related actions.

@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Absolute path of this skill's scripts/vlib.mjs.
 const VLIB = "<skill-dir>/scripts/vlib.mjs";
-const { BASE, codecArg, consoleErrors, finishVideo, launch, recordedPage, say } = await import(
+const { codecArg, consoleErrors, finishVideo, launch, recordedPage, say } = await import(
   pathToFileURL(VLIB).href
 );
 
@@ -20,7 +20,8 @@ const browser = await launch();
 try {
   // This example expects a local test inbox with a draft and simulated delivery.
   const page = await recordedPage(browser, OUT, NAME);
-  await page.goto(BASE);
+  await page.context().setOffline(true);
+  await page.goto(new URL("./outbox.html", import.meta.url).href);
   const button = (name) => page.getByRole("button", { name, exact: true });
   await say(page, "Rehearsal is Thursday", { ms: 1600 });
   await button("Send").click();

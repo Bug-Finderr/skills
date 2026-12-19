@@ -409,7 +409,7 @@ export async function compose(outDir, cards, out, { theme = "dark", codec, subti
     if (cards[s.name]) append(await card(s.name));
     append(await screens(s, offset));
   }
-  if (cards.end) append(await card("end"));
+  if (cards.end) list.push(await card("end"));
   await browser.close();
   const listFile = path.join(parts, "list.txt");
   // FFmpeg resolves paths relative to the list and requires quotes inside names to be escaped outside the string.

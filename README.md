@@ -56,7 +56,7 @@ This route has no update notices. Run `npx skills@latest update -g` now and then
 ## Requirements
 
 - `raise-pr`: the GitHub CLI (`gh`) with the [gh-pr-review](https://github.com/agynio/gh-pr-review) extension and the [Codex CLI](https://github.com/openai/codex) for the second review; for stills, make-video's requirements plus ImageMagick 7 and `oxipng`.
-- `make-video`: Node, Google Chrome, `playwright-core` 1.64 or newer in bun's cache (`bun add -g playwright-core`), Playwright's ffmpeg (`npx playwright-core install ffmpeg`), ffmpeg with ffprobe and SVT-AV1 on PATH (`winget install Gyan.FFmpeg`), and uv for the optional voice.
+- `make-video`: Node, Google Chrome, `playwright-core` 1.64 or newer in bun's cache (`bun add -g playwright-core`), Playwright's ffmpeg (`npx playwright-core install ffmpeg`), ffmpeg with ffprobe, SVT-AV1 and libx264 for GitHub exports on PATH (`winget install Gyan.FFmpeg`), and uv for the optional voice.
 - `codex-usage`: the Codex CLI.
 - `worktree-ready`: Bun and Git.
 - `ui-pass`: Node, Google Chrome, `playwright` and `@axe-core/playwright` installed in the project, ImageMagick 7, ffmpeg with ffprobe, Playwright's video encoder (`npx playwright install ffmpeg`), an OpenRouter key and the Codex CLI for the two judges, and the modern-web-guidance plugin (`/plugin marketplace add GoogleChrome/modern-web-guidance`, then `/plugin install modern-web-guidance@googlechrome`).
