@@ -357,7 +357,9 @@ export async function compose(outDir, cards, out, { theme = "dark", codec, subti
     // again. One caption row under the tallest screen, so side-by-side captions line up.
     const captionY = boxes[0].y + Math.max(...boxes.map((box) => box.h)) + CAPTION.gap;
     let last = `bg${columns.length}`;
-    const timed = captions.map((c) => ({ ...c, from: Math.max(0, length - c.before) })).sort((a, b) => a.from - b.from);
+    // Shift the whole timeline when capture starts late so the first two voices never overlap.
+    const origin = Math.max(length, ...captions.map((c) => c.before));
+    const timed = captions.map((c) => ({ ...c, from: origin - c.before })).sort((a, b) => a.from - b.from);
     for (const [j, c] of timed.entries()) {
       if (!c.html) continue;
       const b = boxes[columns.findIndex((column) => column.key === c.key)];

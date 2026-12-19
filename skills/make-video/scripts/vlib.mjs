@@ -114,6 +114,7 @@ export async function say(page, text, timing) {
   await page
     .evaluate((t) => {
       let el = document.getElementById("__caption");
+      if (!t) return el?.remove();
       if (!el) {
         el = document.createElement("div");
         el.id = "__caption";

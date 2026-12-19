@@ -92,8 +92,8 @@ export function voiceMix(cues, first) {
 
 // A late recording start can leave -shortest clipping the last word. Allow one capture frame for rounding.
 export function speechTail(cues, seconds) {
-  const tail = Math.max(...cues.map((c) => c.at + c.ms / 1000)) + 0.04 - seconds;
-  return tail > 0 ? `tpad=stop_mode=clone:stop_duration=${tail}` : null;
+  const tailMs = Math.max(...cues.map((c) => Math.round(c.at * 1000) + c.ms)) + 40 - Math.round(seconds * 1000);
+  return tailMs > 0 ? `tpad=stop_mode=clone:stop_duration=${tailMs}ms` : null;
 }
 
 export const AUDIO = ["-c:a", "aac", "-b:a", "64k", "-ar", "48000", "-ac", "1"];
