@@ -5,8 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
-import { encoder, isPhone, launch, PHONE } from "./vlib.mjs";
-import { AUDIO, clipInfo, cue, reportMisses, VOICE, voiceMix, writeSrt } from "./voice.mjs";
+import { encoder, isPhone, launch, PHONE, recordingDir } from "./vlib.mjs";
+import { AUDIO, clipInfo, cue, duration, reportMisses, speechTail, VOICE, voiceMix, writeSrt } from "./voice.mjs";
 
 const THEMES = {
   dark: {
@@ -102,7 +102,7 @@ const acted = (page, caption) => log.push({ key: screenOf.get(page), at: Date.no
 
 /** Caption a role with a numeric hold or { narration, ms, pause }. */
 export async function say(page, html, timing) {
-  const { voice, hold, pause } = cue(html, timing, 2600, 900);
+  const { voice, hold, pause } = cue(html, timing, 2600, 900, 450, 300);
   if (voice) {
     // Screens captioned together speak in turn, never over each other.
     const previous = turn;
@@ -135,8 +135,7 @@ export async function press(page, locator, wait = 1400) {
  * failure saves a screenshot of every screen. Returns each person's storage state as the scene left it.
  */
 export async function scene(browser, outDir, name, people, run) {
-  const dir = path.join(outDir, name);
-  fs.rmSync(dir, { recursive: true, force: true });
+  const dir = recordingDir(outDir, name);
   const pages = {};
   for (const { key, storageState, viewport = PHONE } of people) {
     const context = await browser.newContext({
@@ -179,7 +178,7 @@ export async function scene(browser, outDir, name, people, run) {
         columns,
         moments: log.map(({ key, at }) => ({ key, before: before(at) })),
         captions: log
-          .filter((entry) => entry.html)
+          .filter((entry) => entry.html || entry.voice)
           .map(({ key, html, at, ms, voice }, j) => {
             // The scene keeps its own copy of each line, so a later `compose` does not depend on the cache.
             const kept = voice ? path.join(dir, `voice-${j}.wav`) : undefined;
@@ -267,8 +266,6 @@ function dimmed(columns, moments, length) {
 export async function compose(outDir, cards, out, { theme = "dark", codec, subtitles = false } = {}) {
   const run = (args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args], { stdio: "inherit" });
   const encode = (args, file) => run([...args, ...encoder(codec), "-r", "30", file]);
-  const duration = (file) =>
-    Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).toString());
   const parts = path.join(outDir, "parts");
   const scenes = Object.keys(cards)
     .filter((name) => name !== "intro" && name !== "end")
@@ -362,6 +359,7 @@ export async function compose(outDir, cards, out, { theme = "dark", codec, subti
     let last = `bg${columns.length}`;
     const timed = captions.map((c) => ({ ...c, from: Math.max(0, length - c.before) })).sort((a, b) => a.from - b.from);
     for (const [j, c] of timed.entries()) {
+      if (!c.html) continue;
       const b = boxes[columns.findIndex((column) => column.key === c.key)];
       const next = timed.find((other) => other.key === c.key && other.from > c.from)?.from ?? length;
       const to = Math.min(c.from + c.seconds + 0.6, next - 0.05);
@@ -379,17 +377,19 @@ export async function compose(outDir, cards, out, { theme = "dark", codec, subti
       input += 1;
     }
     const file = path.join(parts, `${name}.mp4`);
-    const spoken = timed.filter((c) => voiced && c.voice).map((c) => ({ file: c.voice, at: c.from }));
-    if (subtitles && voiced) {
-      for (const c of timed) {
-        if (!c.voice) continue;
-        // Older recordings spoke the label and saved only the WAV and the screen hold.
-        const { text, ms } = c.text ? c : clipInfo(c.voice, c.html);
-        transcript.push({ text, ms, at: offset + c.from });
-      }
-    }
+    const spoken = timed.filter((c) => voiced && c.voice).map((c) => {
+      // Older recordings spoke the label and saved only the WAV and the screen hold.
+      const { text, ms } = c.ms ? c : clipInfo(c.voice, c.html);
+      if (subtitles) transcript.push({ text, ms, at: offset + c.from });
+      return { file: c.voice, at: c.from, ms };
+    });
     const mix = spoken.length ? voiceMix(spoken, input) : null;
     if (mix) {
+      const tail = speechTail(spoken, length);
+      if (tail) {
+        filters.push(`[${last}]${tail}[padded]`);
+        last = "padded";
+      }
       inputs.push(...mix.inputs);
       filters.push(mix.filter);
     } else inputs.push(...silence);
@@ -412,7 +412,8 @@ export async function compose(outDir, cards, out, { theme = "dark", codec, subti
   if (cards.end) append(await card("end"));
   await browser.close();
   const listFile = path.join(parts, "list.txt");
-  fs.writeFileSync(listFile, list.map((file) => `file '${path.resolve(file).replaceAll("\\", "/")}'`).join("\n"));
+  // FFmpeg resolves paths relative to the list and requires quotes inside names to be escaped outside the string.
+  fs.writeFileSync(listFile, list.map((file) => `file '${path.basename(file).replaceAll("'", "'\\''")}'`).join("\n"));
   run(["-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", "-movflags", "+faststart", out]);
   if (transcript.length) writeSrt(path.join(path.dirname(out), path.parse(out).name + ".srt"), transcript);
   reportMisses();

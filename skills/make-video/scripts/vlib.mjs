@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { AUDIO, cue, reportMisses, voiceMix, writeSrt } from "./voice.mjs";
+import { AUDIO, cue, duration, reportMisses, speechTail, voiceMix, writeSrt } from "./voice.mjs";
 
 const CACHE = path.join(os.homedir(), ".bun/install/cache");
 // bun keeps several playwright-core versions; take the newest.
@@ -77,11 +77,16 @@ export function launch(args = []) {
   return chromium.launch({ channel: "chrome", args });
 }
 
-/** A page whose context records a video into `<outDir>/<name>/` until `finishVideo`. */
-export async function recordedPage(browser, outDir, name, viewport = DESKTOP, color = TAP_COLOR) {
+export function recordingDir(outDir, name) {
   const dir = path.join(outDir, name);
   if (fs.existsSync(path.join(dir, "take.json"))) throw new Error(`Saved take in ${dir}. Choose a fresh name.`);
   fs.rmSync(dir, { recursive: true, force: true });
+  return dir;
+}
+
+/** A page whose context records a video into `<outDir>/<name>/` until `finishVideo`. */
+export async function recordedPage(browser, outDir, name, viewport = DESKTOP, color = TAP_COLOR) {
+  const dir = recordingDir(outDir, name);
   const context = await browser.newContext({
     ...device(viewport),
     recordVideo: { dir, size: viewport, showActions: showActions(isPhone(viewport), color) },
@@ -127,7 +132,6 @@ export async function say(page, text, timing) {
     take.labels.push({ text, at, ms: hold });
     if (voice) take.cues.push({ ...voice, at });
   }
-  // The video starts about 0.4 s after the page opens, so speech lands that late; the hold covers it.
   await page.waitForTimeout(hold);
 }
 
@@ -177,7 +181,10 @@ export async function finishVideo(page, outDir, name, { codec, subtitles = false
   await page.context().close();
   const mix = spoken.length ? voiceMix(spoken, 1) : null;
   const audio = mix ? [...mix.inputs, "-filter_complex", mix.filter, "-map", "0:v", "-map", "[voice]", ...AUDIO, "-shortest"] : [];
-  const args = ["-loglevel", "error", "-y", "-i", await video.path(), ...audio, ...encoder(codec), path.join(outDir, `${name}.mp4`)];
+  const raw = await video.path();
+  const tail = mix && speechTail(spoken, duration(raw));
+  if (tail) audio.push("-vf", tail);
+  const args = ["-loglevel", "error", "-y", "-i", raw, ...audio, ...encoder(codec), path.join(outDir, `${name}.mp4`)];
   const r = spawnSync("ffmpeg", args, { encoding: "utf8" });
   if (r.status !== 0) throw new Error(`ffmpeg failed: ${r.stderr.slice(-400)}`);
   if (subtitles && spoken.length) writeSrt(path.join(outDir, `${name}.srt`), spoken);
@@ -188,7 +195,7 @@ export async function finishVideo(page, outDir, name, { codec, subtitles = false
       fs.copyFileSync(cue.file, path.join(dir, file));
       return { ...cue, file };
     });
-    const take = { video: path.basename(await video.path()), labels: takes.get(page).labels, cues };
+    const take = { video: path.basename(raw), labels: takes.get(page).labels, cues };
     fs.writeFileSync(path.join(dir, "take.json"), JSON.stringify(take, null, 2));
   } else fs.rmSync(dir, { recursive: true, force: true });
   reportMisses();

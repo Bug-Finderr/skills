@@ -30,7 +30,7 @@ try {
   ]);
   await page.getByText("Back in drafts").waitFor();
   await say(page, "Back in drafts", { narration: fix });
-  await finishVideo(page, OUT, NAME, { codec: codecArg(), subtitles: true, keepSource: true });
+  await finishVideo(page, OUT, NAME, { codec: codecArg(), subtitles: true });
 } finally {
   await browser.close();
   console.log(consoleErrors.length ? consoleErrors.join("\n") : "no console errors");

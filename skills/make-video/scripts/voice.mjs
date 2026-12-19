@@ -45,19 +45,23 @@ export function speech(text) {
   return clipInfo(file, text);
 }
 
+export function duration(file) {
+  const seconds = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]));
+  if (!(seconds > 0)) throw new Error(`Unreadable duration for ${file}`);
+  return seconds;
+}
+
 export function clipInfo(file, text) {
-  const seconds = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]);
-  const ms = Math.round(Number(seconds) * 1000);
-  if (!(ms > 0)) throw new Error(`Unreadable speech duration for ${file}`);
+  const ms = Math.round(duration(file) * 1000);
   return { file, ms, text: plain(text) };
 }
 
 /** A numeric hold keeps legacy captions. A separate spoken line can outlast its label's minimum hold. */
-export function cue(label, timing, minimum, gap) {
-  const { narration, ms = minimum, pause = gap } =
-    typeof timing === "object" && timing !== null ? timing : { ms: timing, narration: label };
+export function cue(label, timing, minimum, gap, legacyHold = gap, legacyGap = gap) {
+  const legacy = typeof timing !== "object" || timing === null;
+  const { narration, ms = minimum, pause = gap } = legacy ? { ms: timing, narration: label, pause: legacyGap } : timing;
   const voice = speech(narration);
-  return { voice, pause, hold: voice ? Math.max(ms, voice.ms + pause) : ms };
+  return { voice, pause, hold: voice ? Math.max(ms, voice.ms + (legacy ? legacyHold : pause)) : ms };
 }
 
 /** Use the same offsets as the voice mix. `at` is in seconds, `ms` is the spoken duration. */
@@ -84,6 +88,12 @@ export function voiceMix(cues, first) {
   const delayed = cues.map((c, k) => `[${first + k}:a]adelay=${Math.round(c.at * 1000)}:all=1[v${k}]`);
   const mix = `${cues.map((_, k) => `[v${k}]`).join("")}amix=inputs=${cues.length}:normalize=0,aresample=48000,aformat=channel_layouts=mono,apad[voice]`;
   return { inputs, filter: [...delayed, mix].join(";") };
+}
+
+// A late recording start can leave -shortest clipping the last word. Allow one capture frame for rounding.
+export function speechTail(cues, seconds) {
+  const tail = Math.max(...cues.map((c) => c.at + c.ms / 1000)) + 0.04 - seconds;
+  return tail > 0 ? `tpad=stop_mode=clone:stop_duration=${tail}` : null;
 }
 
 export const AUDIO = ["-c:a", "aac", "-b:a", "64k", "-ar", "48000", "-ac", "1"];
