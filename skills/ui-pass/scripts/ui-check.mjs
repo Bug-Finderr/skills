@@ -32,8 +32,7 @@ const JOBS = Math.max(1, Number(flag("jobs", "3")) || 1);
 
 const env = flag("env");
 const screens = JSON.parse(readFileSync(resolve(config.screens), "utf8"))
-  .filter((s) => !s.skip && s.env === env && (prefixes.length === 0 || prefixes.some((p) => (has("exact") ? s.id === p : s.id.startsWith(p)))))
-  .sort((a, b) => Number(Boolean(a.mutates)) - Number(Boolean(b.mutates)));
+  .filter((s) => !s.skip && s.env === env && (prefixes.length === 0 || prefixes.some((p) => (has("exact") ? s.id === p : s.id.startsWith(p)))));
 mkdirSync(out, { recursive: true });
 // One run per set: stopping a background task on Windows leaves its Node child running.
 const lock = join(out, ".lock");
