@@ -28,7 +28,7 @@ const out = resolve(config.shots, flag("out", "after"));
 const widths = has("all-widths") ? [360, 390, 768, 1440] : flag("widths", "390,1440").split(",").map(Number);
 const scale = Number(flag("scale", "1"));
 const shots = !has("no-shots");
-const JOBS = Number(flag("jobs", "3"));
+const JOBS = Math.max(1, Number(flag("jobs", "3")) || 1);
 
 const env = flag("env");
 const screens = JSON.parse(readFileSync(resolve(config.screens), "utf8"))
