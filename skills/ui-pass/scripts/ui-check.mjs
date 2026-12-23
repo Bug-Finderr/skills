@@ -1,5 +1,6 @@
 // --base changes where shots load, not where config.signIn goes.
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
@@ -12,7 +13,7 @@ const flag = (name, fallback) => {
   return at === -1 ? fallback : args[at + 1];
 };
 const has = (name) => args.includes(`--${name}`);
-const valued = new Set(["--out", "--widths", "--scale", "--base", "--env", "--config"]);
+const valued = new Set(["--out", "--widths", "--scale", "--base", "--env", "--config", "--jobs"]);
 const prefixes = args.filter((arg, i) => !arg.startsWith("--") && !valued.has(args[i - 1]));
 
 const configFile = resolve(flag("config", "ui-pass.config.mjs"));
@@ -27,6 +28,7 @@ const out = resolve(config.shots, flag("out", "after"));
 const widths = has("all-widths") ? [360, 390, 768, 1440] : flag("widths", "390,1440").split(",").map(Number);
 const scale = Number(flag("scale", "1"));
 const shots = !has("no-shots");
+const JOBS = Number(flag("jobs", "3"));
 
 const env = flag("env");
 const screens = JSON.parse(readFileSync(resolve(config.screens), "utf8"))
@@ -53,12 +55,12 @@ mkdirSync(authDir, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
 let touchBrowser;
 const browserFor = async (touch) =>
-  touch ? (touchBrowser ??= await chromium.launch({ channel: "chrome", args: TOUCH_ARGS })) : browser;
+  touch ? await (touchBrowser ??= chromium.launch({ channel: "chrome", args: TOUCH_ARGS })) : browser;
 const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
 
 // Renewed every 30 minutes: an older sign-in can load with stale roles.
-async function authState(account, failShot) {
-  const file = join(authDir, `${account}.json`);
+async function authState(account, failShot, worker) {
+  const file = join(authDir, `${worker}-${account}.json`);
   if (existsSync(file) && Date.now() - statSync(file).mtimeMs < 30 * 60_000) return file;
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -191,97 +193,106 @@ const save = () => {
   return all;
 };
 const selected = new Set();
+const queue = [];
 for (const screen of screens) {
   const sizes = screen.viewport
     ? [screen.viewport]
     : widths
         .filter((w) => !(screen.widths === "phone-only" && w > 767) && !(screen.widths === "laptop-only" && w < 1024))
         .map((w) => ({ width: w, height: HEIGHT[w] ?? 900 }));
-  for (const size of sizes) {
-    const { width } = size;
-    const touch = width < 1024 || size.height < 520;
-    const tag = screen.viewport ? `${width}x${size.height}` : `${width}`;
-    const shot = `${screen.id}@${tag}`;
-    selected.add(shot);
-    if (done.has(shot)) continue;
-    const entry = { id: screen.id, width: tag, errors: [] };
-    const failShot = join(out, `${shot}.fail.png`);
-    let context;
-    let page;
-    let watchdog;
-    const hung = new Promise((_, reject) => {
-      watchdog = setTimeout(() => reject(new Error("shot took over 2 minutes")), 120_000);
-    });
-    try {
-      await Promise.race([hung, shoot()]);
-    } catch (error) {
-      entry.failed = String(error).split("\n")[0].slice(0, 300);
-      await page?.screenshot({ path: failShot, timeout: 10_000 }).catch(() => undefined);
-    }
-    clearTimeout(watchdog);
-    async function shoot() {
-      context = await (await browserFor(touch)).newContext({
-        viewport: size,
-        permissions: screen.permissions,
-        deviceScaleFactor: scale,
-        isMobile: touch,
-        hasTouch: touch,
-        reducedMotion: has("reduce") ? "reduce" : "no-preference",
-        storageState: screen.account ? await authState(screen.account, failShot) : undefined,
-      });
-      // The watchdog may have fired during sign-in; stop a shot it gave up on.
-      if (entry.failed) return context.close();
-      await config.prepare?.(context, screen);
-      page = await context.newPage();
-      page.setDefaultTimeout(15_000);
-      page.on("console", (m) => m.type() === "error" && entry.errors.push(m.text().slice(0, 200)));
-      page.on("pageerror", (e) => entry.errors.push(String(e).slice(0, 200)));
-      await page.goto(`${base}${screen.route}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
-      await settle(page, screen.motion);
-      if (screen.account && config.signedIn && !(await config.signedIn(page, screen.account))) {
-        throw new Error("loaded signed out");
-      }
-      // Hidden tab panels can stay mounted, so a label can match a hidden field too; steps only see visible elements.
-      const visiblePage = new Proxy(page, {
-        get(target, prop) {
-          const value = target[prop];
-          if (typeof value !== "function") return value;
-          if (String(prop).startsWith("getBy")) return (...a) => value.apply(target, a).filter({ visible: true });
-          return value.bind(target);
-        },
-      });
-      if (screen.steps) await new AsyncFunction("page", "width", screen.steps)(visiblePage, width);
-      await page.waitForTimeout(400);
-      Object.assign(entry, await page.evaluate(measure, touch));
-      const axe = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).disableRules(screen.axeSkip ?? []).analyze();
-      entry.axe = axe.violations
-        .filter((v) => v.impact === "serious" || v.impact === "critical")
-        .map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].target.join(" ")}`);
-      if (shots) {
-        const png = join(out, `${shot}.png`);
-        await page.screenshot({ path: png, fullPage: !screen.viewportOnly, animations: "allow" });
-        // WebP stops at 16383px a side.
-        execFileSync("magick", [png, "-resize", "16000x16000>", "-quality", "72", png.replace(/\.png$/, ".webp")], {
-          timeout: 60_000,
-        });
-        if (!has("keep-png")) rmSync(png);
-      }
-    }
-    entry.pass =
-      !entry.failed && entry.pageOverflow <= 0 && entry.small?.length === 0 && entry.tinyInputs?.length === 0 && entry.axe?.length === 0;
-    report.push(entry);
-    save();
-    console.log(`${entry.pass ? "PASS" : "FAIL"} ${shot}${entry.failed ? ` ${entry.failed}` : ""}`);
-    if (screen.account) {
-      const saved = join(authDir, `${screen.account}.json`);
-      if (entry.failed || screen.steps?.includes("Sign out")) rmSync(saved, { force: true });
-      else await context.storageState({ path: saved });
-    }
-    await Promise.race([context?.close(), new Promise((r) => setTimeout(r, 15_000))]);
-  }
+  for (const size of sizes) queue.push({ screen, size });
 }
+async function take({ screen, size }, worker) {
+  const { width } = size;
+  const touch = width < 1024 || size.height < 520;
+  const tag = screen.viewport ? `${width}x${size.height}` : `${width}`;
+  const shot = `${screen.id}@${tag}`;
+  selected.add(shot);
+  if (done.has(shot)) return;
+  const entry = { id: screen.id, width: tag, errors: [] };
+  const failShot = join(out, `${shot}.fail.png`);
+  let context;
+  let page;
+  let watchdog;
+  const hung = new Promise((_, reject) => {
+    watchdog = setTimeout(() => reject(new Error("shot took over 2 minutes")), 120_000);
+  });
+  try {
+    await Promise.race([hung, shoot()]);
+  } catch (error) {
+    entry.failed = String(error).split("\n")[0].slice(0, 300);
+    await page?.screenshot({ path: failShot, timeout: 10_000 }).catch(() => undefined);
+  }
+  clearTimeout(watchdog);
+  async function shoot() {
+    context = await (await browserFor(touch)).newContext({
+      viewport: size,
+      permissions: screen.permissions,
+      deviceScaleFactor: scale,
+      isMobile: touch,
+      hasTouch: touch,
+      reducedMotion: has("reduce") ? "reduce" : "no-preference",
+      storageState: screen.account ? await authState(screen.account, failShot, worker) : undefined,
+    });
+    // The watchdog may have fired during sign-in; stop a shot it gave up on.
+    if (entry.failed) return context.close();
+    await config.prepare?.(context, screen);
+    page = await context.newPage();
+    page.setDefaultTimeout(15_000);
+    page.on("console", (m) => m.type() === "error" && entry.errors.push(m.text().slice(0, 200)));
+    page.on("pageerror", (e) => entry.errors.push(String(e).slice(0, 200)));
+    await page.goto(`${base}${screen.route}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+    await settle(page, screen.motion);
+    if (screen.account && config.signedIn && !(await config.signedIn(page, screen.account))) {
+      throw new Error("loaded signed out");
+    }
+    // Hidden tab panels can stay mounted, so a label can match a hidden field too; steps only see visible elements.
+    const visiblePage = new Proxy(page, {
+      get(target, prop) {
+        const value = target[prop];
+        if (typeof value !== "function") return value;
+        if (String(prop).startsWith("getBy")) return (...a) => value.apply(target, a).filter({ visible: true });
+        return value.bind(target);
+      },
+    });
+    if (screen.steps) await new AsyncFunction("page", "width", screen.steps)(visiblePage, width);
+    await page.waitForTimeout(400);
+    Object.assign(entry, await page.evaluate(measure, touch));
+    const axe = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).disableRules(screen.axeSkip ?? []).analyze();
+    entry.axe = axe.violations
+      .filter((v) => v.impact === "serious" || v.impact === "critical")
+      .map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].target.join(" ")}`);
+    if (shots) {
+      const png = join(out, `${shot}.png`);
+      await page.screenshot({ path: png, fullPage: !screen.viewportOnly, animations: "allow" });
+      // WebP stops at 16383px a side.
+      await promisify(execFile)("magick", [png, "-resize", "16000x16000>", "-quality", "72", png.replace(/\.png$/, ".webp")], {
+        timeout: 60_000,
+      });
+      if (!has("keep-png")) rmSync(png);
+    }
+  }
+  entry.pass =
+    !entry.failed && entry.pageOverflow <= 0 && entry.small?.length === 0 && entry.tinyInputs?.length === 0 && entry.axe?.length === 0;
+  report.push(entry);
+  save();
+  console.log(`${entry.pass ? "PASS" : "FAIL"} ${shot}${entry.failed ? ` ${entry.failed}` : ""}`);
+  if (screen.account) {
+    const saved = join(authDir, `${worker}-${screen.account}.json`);
+    if (entry.failed || screen.steps?.includes("Sign out")) rmSync(saved, { force: true });
+    else await context.storageState({ path: saved });
+  }
+  await Promise.race([context?.close(), new Promise((r) => setTimeout(r, 15_000).unref())]);
+}
+const reads = queue.filter((q) => !q.screen.mutates);
+await Promise.all(
+  Array.from({ length: JOBS }, async (_, worker) => {
+    while (reads.length) await take(reads.shift(), worker);
+  }),
+);
+for (const q of queue.filter((q) => q.screen.mutates)) await take(q, 0);
 await browser.close();
-await touchBrowser?.close();
+await (await touchBrowser)?.close();
 // Writes the report even when nothing ran, so the path printed below exists.
 const results = save().filter((r) => selected.has(key(r)));
 const failed = results.filter((r) => !r.pass).length;

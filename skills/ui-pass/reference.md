@@ -27,7 +27,7 @@ export default {
 - A loading state is shot by blocking the backend's websocket in `steps`, then reloading.
 
 ## Scripts
-- `scripts/ui-check.mjs [id-prefix...] [--out after] [--widths 390,1440] [--all-widths] [--reduce] [--scale 2] [--base url] [--no-shots] [--env name] [--resume] [--exact] [--keep-png]`: shots and gates per screen; `<shots>/<out>/report.json` is saved after every shot, and a failed shot leaves `<id>@<w>.fail.png`. `--resume` skips every shot that loaded, gate failures included, so retake a fixed screen by its id.
+- `scripts/ui-check.mjs [id-prefix...] [--out after] [--widths 390,1440] [--all-widths] [--reduce] [--scale 2] [--base url] [--no-shots] [--env name] [--resume] [--exact] [--keep-png] [--jobs 3]`: shots and gates per screen; `<shots>/<out>/report.json` is saved after every shot, and a failed shot leaves `<id>@<w>.fail.png`. `--resume` skips every shot that loaded, gate failures included, so retake a fixed screen by its id.
 - `scripts/diff.sh <before-set-dir> <after-set-dir>`: changed pixels per shot, as a TSV in the after set.
 - `scripts/pairs.mjs <before> <after> [id-prefix...]`: one before-over-after picture per screen in `<shots>/pairs/` or `<shots>/$PAIRS/`, for the user and the tracker, never critics; one per screen keeps the tracker under an artifact's file limits. It rebuilds only pictures older than their shots.
 - `scripts/judge/judge.mjs <before> <after> [id-prefix...] --out <dir> [--judges muse,codex] [--prompt file] [--noise 1500]`: two images or two shot sets.
