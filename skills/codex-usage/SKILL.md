@@ -5,7 +5,7 @@ description: Use when sending work to Codex through the codex CLI - second opini
 
 # Codex CLI usage
 
-Use codex wherever a different model family or a separate context helps, giving it the task, a source and only what it can’t discover. It generates images, and reads PDFs and office files when a document plugin is installed (`codex plugin list`). A small question takes under a minute, but a real review takes 15 to 45 minutes, so batch questions into one run.
+Use codex wherever a different model family or a separate context helps, giving it the task, a source and only what it can’t discover. It generates images, and reads PDFs and office files when a document plugin is installed (`codex plugin list`). A small question takes under a minute, but a real review takes 3 to 8 minutes, rarely over 20, so batch questions into one run.
 
 ## How
 
@@ -24,7 +24,7 @@ codex exec --ephemeral --skip-git-repo-check -c model_reasoning_effort=high -C "
 - `-o` is written only when the run ends.
 - Give every run its own `-o` file: a reused name hands back an earlier answer when a run fails.
 - A missing or empty `-o` file means codex did not finish: report "codex did not run", never "codex found nothing".
-- Run codex with the Bash tool's `run_in_background` and its `timeout` at the maximum (7200000); the 30-minute default kills a long review.
+- Run codex with the Bash tool's `run_in_background` and leave its `timeout` at the 30-minute default: codex sometimes hangs after it has answered. If the limit ends a run, read the `-o` file first.
 - Never wrap codex in the shell's `timeout` command.
 - Wait for the exit notice, with no sleep or polling loops.
 - The stderr header carries `session id: <uuid>`; save it when the run keeps its session.
