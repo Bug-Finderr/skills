@@ -21,10 +21,10 @@ codex exec --ephemeral --skip-git-repo-check -c model_reasoning_effort=high -C "
 - Without `</dev/null`, codex hangs on "Reading additional input from stdin...".
 - The same short brief can come from a file. Pass `-` as the prompt and `<prompt.md`.
 - A prompt right after `-i` is read as an image: put the prompt first, or use `-i img.png -- "prompt"`.
-- `-o` is written only when the run ends.
+- `-o` is written with the final answer, so a missing file mid-run is normal.
 - Give every run its own `-o` file: a reused name hands back an earlier answer when a run fails.
 - A missing or empty `-o` file means codex did not finish: report "codex did not run", never "codex found nothing".
-- Run codex with the Bash tool's `run_in_background` and leave its `timeout` at the 30-minute default: codex sometimes hangs after it has answered. If the limit ends a run, read the `-o` file first.
+- Run codex with the Bash tool's `run_in_background`. Questions, reviews and pictures keep its 30-minute default `timeout`, because codex sometimes hangs after it has answered; long file work gets the maximum (7200000). If the limit ends a run, read the `-o` file first.
 - Never wrap codex in the shell's `timeout` command.
 - Wait for the exit notice, with no sleep or polling loops.
 - The stderr header carries `session id: <uuid>`; save it when the run keeps its session.
@@ -60,4 +60,4 @@ Plugins from `~/.codex/config.toml` load headless; name a skill in the prompt to
 
 - Workflows and subagents only write the prompt file; the main loop runs codex.
 - A subagent's `model` takes only Claude models, and its turn ends before a background exit notice arrives.
-- When a workflow truly needs codex output mid-run, a Haiku wrapper labelled `gpt:...` starts it detached with its own `-o` and err files (`nohup codex exec --ephemeral ... -o answer.md - <prompt.md >out.log 2>err.log & echo $!`), then waits in repeated calls, each under the Bash tool's foreground limit: `timeout 100 tail --pid=<pid> -f /dev/null`, where exit 124 means still running (GNU `tail`, so not macOS).
+- When a workflow truly needs codex output mid-run, a Haiku wrapper labelled `gpt:...` starts it detached with its own `-o` and err files (`nohup codex exec --ephemeral ... -o answer.md - <prompt.md >out.log 2>err.log & echo $!`), then waits in repeated calls, each under the Bash tool's foreground limit: `timeout 100 tail --pid=<pid> -f /dev/null`, where exit 124 means still running (GNU `tail`, so not macOS). After 30 minutes it reads the `-o` file and ends the run.
