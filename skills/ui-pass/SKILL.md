@@ -37,7 +37,7 @@ Project rules, the project's component library and the user's own words win, ove
 - Draw first only for new art or a page with no look yet: 6 to 9 pictures from an image model, then build the two or three the user leans to. Pictures also settle colour and placement.
 - Motion, sound and handling are picked live or from a short preview, never a storyboard; the picks page strips sound.
 - Maps and 3D settle the camera on small one-light renders first, one render at a time.
-- After a rejected round, offer 3 or 4 guesses to tap, then make something clearly different.
+- After a rejected round, offer 3 or 4 guesses at what was wrong to tap, then make something clearly different.
 - Each design round starts from one binding brief file every agent reads: the user's words verbatim and dated, the cause of each past rejection, motifs already used, hard content rules, exact copy and worst-case test data.
 - An anchor set goes beside it: shots of the project's richest screens, a line on where each one's richness comes from (illustration, type, photography, motion, density), and one finish-bar image, the best approved work so far.
 - Skip the first obvious motif for the subject, or earn it with a mechanism nobody expects.
