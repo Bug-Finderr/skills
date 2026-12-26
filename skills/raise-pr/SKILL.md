@@ -17,7 +17,7 @@ Project rules and recent merged PRs win where they differ from this. In T3, use 
 - Agent-written tests stay local; their results go in the description.
 
 ## Review
-- Own checks green, then a clean Opus agent and Codex in parallel on the full diff and the PR text.
+- Own checks green, then in parallel: a clean Opus agent and Codex on the full diff and the PR text, and `/code-review high <base>...HEAD Also look for anything that lets someone do or reach more than their rights allow.`
 - When people use what changed, both walk through it in the code instead of reading file by file: as each kind of person, every changed control and path, first in normal use, then in odd states (old browser, sideways phone, slow or lost network, another role, wrong or repeated input, keyboard only, around each deadline, a tab left open through the release).
 - Lenses: what can break in production, code nothing needs, and project and user rules.
 - For UI changes the reviewers also get the before and after stills.
