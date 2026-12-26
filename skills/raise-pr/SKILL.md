@@ -18,6 +18,7 @@ Project rules and recent merged PRs win where they differ from this. In T3, use 
 
 ## Review
 - Own checks green, then a clean Opus agent and Codex in parallel on the full diff and the PR text.
+- When people use what changed, both walk through it in the code instead of reading file by file: as each kind of person, every changed control and path, first in normal use, then in odd states (old browser, sideways phone, slow or lost network, another role, wrong or repeated input, keyboard only, around each deadline, a tab left open through the release).
 - Lenses: what can break in production, code nothing needs, and project and user rules.
 - For UI changes the reviewers also get the before and after stills.
 - Refute each finding against the code before applying; keep anything uncertain on security.
@@ -55,5 +56,5 @@ When the user says "review", "finish", "ship" or "release" on a PR, after the lo
 1. Rules: one clean reviewer per rules file (project, global, and any backend or area rules file the project names), line by line over the diff, docs and PR text.
 2. Cut: one agent per area in parallel drops fluff, comments the code already says and code nothing needs. Aim for a small or negative effective delta, not an extreme one, with behaviour unchanged.
 3. Size: `bash scripts/delta.sh <base>...HEAD` before and after the cut; report additions, removals and net.
-4. Ask a fresh Opus agent and Codex to review the trimmed patch for real production bugs or abuse; over-protective asks and points already declined on this PR are out of scope. Point each to the patch and project rules. Include the project’s issue policy and any points to skip from earlier reviews.
+4. Ask a fresh Opus agent and Codex to review the trimmed patch as in Review, for real production bugs or abuse; over-protective asks and points already declined on this PR are out of scope. Point each to the patch and project rules. Include the project’s issue policy and any points to skip from earlier reviews.
 5. Merge (squash) or release only when the user says so ("review" stops at the report), then delete the branch locally and on the remote and remove its worktree and temp files.
