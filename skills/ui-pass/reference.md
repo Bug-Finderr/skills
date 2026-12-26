@@ -55,6 +55,7 @@ export default {
 - Draw only what can ship: a few layered images moved by transform and opacity, live text and live content, never art that changes per row or needs frame-by-frame animation.
 - A full-bleed scene on phones turns into a boxed window on laptop unless the brief asks for one continuous background there.
 - Several directions per drawing agent and each image copied into place as soon as it exists keep a round inside agent caps and resumable.
+- Cut agents look at the images before reading a direction's brief.
 - Art in a project's style: Codex image generation with the project's reference sheets on a flat magenta background, then key the magenta out and ship WebP at the displayed sizes.
 
 ## Hooks, devices and copy drafts

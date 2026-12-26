@@ -51,7 +51,7 @@ Loop: list unresolved threads, sort each, batch fixes into one push, reply to an
 Done when every PR has zero open threads, a passing AI review on the latest head, and green CI, or green local checks stated in the PR text when the head skips CI. Merge only in Finish mode. Report the links, what each fixes, what reviews caught or were declined, diff size, anything untested, and who does what after merge.
 
 ## Finish
-When the user says "review", "finish", "merge", "ship" or "release" on a PR, after the loop above. "Merge", "ship" and "release" skip to step 5 if the PR already had its Opus and Codex review; commits added since, other than clean merges from main, get one quick review first, and any fix goes back through the loop:
+When the user says "review", "finish", "ship" or "release" on a PR, after the loop above:
 1. Rules: one clean reviewer per rules file (project, global, and any backend or area rules file the project names), line by line over the diff, docs and PR text.
 2. Cut: one agent per area in parallel drops fluff, comments the code already says and code nothing needs. Aim for a small or negative effective delta, not an extreme one, with behaviour unchanged.
 3. Size: `bash scripts/delta.sh <base>...HEAD` before and after the cut; report additions, removals and net.

@@ -32,18 +32,19 @@ Project rules, the project's component library and the user's own words win, ove
 - A state file holds the checklist, decisions, known false positives and a timestamped log, so a killed step resumes from disk.
 
 ## Rounds
-- Polish keeps layout, copy meaning, art and motion: one build with three switchable looks, then one built pilot on every kind of page it touches, public ones included.
-- A new direction gets 10 minutes of ideas, then three options the user can really use beside today's version: one screen each, real words, on phone and laptop. Send each as it lands, and show whatever opens at 30 minutes.
-- Draw first only for new art or a page with no look yet: 6 to 9 pictures from an image model, then build the two or three the user leans to. Pictures also settle colour and placement.
-- Motion, sound and handling are picked live or from a short preview, never a storyboard; the picks page strips sound.
-- Maps and 3D settle the camera on small one-light renders first, one render at a time.
-- After a rejected round, offer 3 or 4 guesses at what was wrong to tap, then make something clearly different.
+- Polish keeps layout, copy meaning, art and motion: a direction from 3-4 static renders, then one built pilot on every kind of page it touches, public ones included.
+- Design rounds draw before they build: options built in code shrink to what a quick build can render and read as plain or cheap, so an image model draws every direction and only the pick gets built.
 - Each design round starts from one binding brief file every agent reads: the user's words verbatim and dated, the cause of each past rejection, motifs already used, hard content rules, exact copy and worst-case test data.
 - An anchor set goes beside it: shots of the project's richest screens, a line on where each one's richness comes from (illustration, type, photography, motion, density), and one finish-bar image, the best approved work so far.
+- Research saves images: 20 or more references across 8 or more kinds, mostly outside the product's category, each with the mechanic to borrow, never the look.
+- Ideate about 20 directions through three lenses (a hero object, a place or scene, a playful story); each names the axis it varies and carries one hero idea as rich as the finish bar, with live content plain and readable beside it.
 - Skip the first obvious motif for the subject, or earn it with a mechanism nobody expects.
-- Live options open from a private artifact page, or from localhost while the user is at the laptop. Pictures and clips go on a picks page (`scripts/picks`): each option has a visual, a one-line consequence and your pick, with its open state inside it; remove stale ones.
-- Finish only what the user picked, on every instance of that element; "answered" ends a round.
-- Rounds before the final pick end with the options and the one decision needed. The only check is your own look at 390 and 1440 wide, in dark mode too where there is one; gates, judging, reviews, test runs, other screens, full films and PRs run once, on the picked build.
+- Draw 10 to 14 as phone, laptop, the watched moment and a captioned storyboard, plus one shared kit for the page around the hero, which must match the art's finish.
+- Cut with a blind critic beside the anchor sheet, then an owner lens (both taste files, the user's quotes and parked words) and a phone-user and buildability lens; show the 5 to 10 you would defend, at least one bold, as one question.
+- Motion reaches the user as storyboards in a direction round and as clips from the pilot on.
+- Ask on a picks page (`scripts/picks`): each option has a visual, a one-line consequence and your pick, with its open state inside it; remove stale ones.
+- Build only what the user picked, on every instance of that element; "answered" ends a round.
+- Rounds before the final pick end with the picks page and the one decision needed, with no gates, judging, reviews or test runs; those run once, on the picked build.
 
 ## Judging
 - Built changes are judged blind (`scripts/judge`) on main reshot beside the branch with the same data: unlabelled crops in both orders plus an identical control, and no brief, notes or taste file. Opus flags but never votes.
