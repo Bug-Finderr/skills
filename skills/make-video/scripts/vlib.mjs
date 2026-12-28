@@ -163,6 +163,15 @@ const CODECS = {
   hevc: ["-c:v", "libx265", "-preset", "medium", "-crf", "26", "-tag:v", "hvc1", "-x265-params", "log-level=error"],
   h264: ["-c:v", "libx264", "-preset", "medium", "-crf", "24"],
 };
+const NVENC_QP = { av1: "95", hevc: "25", h264: "25" };
+const nvencWorks = {};
+
+function nvenc(codec) {
+  const args = ["-c:v", `${codec}_nvenc`, "-preset", "p7", "-rc", "constqp", "-qp", NVENC_QP[codec], "-bf", "4", "-b_ref_mode", "middle"];
+  if (codec === "hevc") args.push("-tag:v", "hvc1");
+  nvencWorks[codec] ??= spawnSync("ffmpeg", ["-loglevel", "quiet", "-f", "lavfi", "-i", "color=s=640x360:d=0.1", ...args, "-f", "null", "-"]).status === 0;
+  return nvencWorks[codec] ? args : null;
+}
 
 /** The value after `--codec` on the command line, or "av1". */
 export function codecArg() {
@@ -172,7 +181,7 @@ export function codecArg() {
 
 export function encoder(codec = "av1") {
   if (!CODECS[codec]) throw new Error(`--codec takes ${Object.keys(CODECS).join(", ")}, not ${codec}`);
-  return [...CODECS[codec], "-pix_fmt", "yuv420p", "-movflags", "+faststart"];
+  return [...(nvenc(codec) ?? CODECS[codec]), "-pix_fmt", "yuv420p", "-movflags", "+faststart"];
 }
 
 /** Closes the recording and saves it as `<outDir>/<name>.mp4`, in `codec` (see CODECS; AV1 by default). */
