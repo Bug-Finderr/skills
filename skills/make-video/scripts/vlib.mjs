@@ -163,11 +163,11 @@ const CODECS = {
   hevc: ["-c:v", "libx265", "-preset", "medium", "-crf", "26", "-tag:v", "hvc1", "-x265-params", "log-level=error"],
   h264: ["-c:v", "libx264", "-preset", "medium", "-crf", "24"],
 };
-const NVENC_QUALITY = { av1: "37", hevc: "31", h264: "29" };
+const NVENC_QP = { av1: "95", hevc: "25", h264: "25" };
 const nvencWorks = {};
 
 function nvenc(codec) {
-  const args = ["-c:v", `${codec}_nvenc`, "-preset", "p7", "-multipass", "fullres", "-rc", "vbr", "-b:v", "0", "-cq", NVENC_QUALITY[codec], "-temporal-aq", "1", "-rc-lookahead", "32", "-bf", "3"];
+  const args = ["-c:v", `${codec}_nvenc`, "-preset", "p7", "-rc", "constqp", "-qp", NVENC_QP[codec], "-bf", "4", "-b_ref_mode", "middle"];
   if (codec === "hevc") args.push("-tag:v", "hvc1");
   nvencWorks[codec] ??= spawnSync("ffmpeg", ["-loglevel", "quiet", "-f", "lavfi", "-i", "color=s=640x360:d=0.1", ...args, "-f", "null", "-"]).status === 0;
   return nvencWorks[codec] ? args : null;
